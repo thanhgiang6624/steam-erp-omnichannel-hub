@@ -11,7 +11,8 @@
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
-    "start:prod": "node dist/main"
+    "start:prod": "node dist/main",
+    "test": "tsc -p tsconfig.test.json && node --test dist-test/test/webhook.service.spec.js dist-test/test/enrollment.spec.js dist-test/test/telegram-bot.service.spec.js dist-test/test/internal-api-key.guard.spec.js"
   },
   "dependencies": {
     "@nestjs/axios": "^3.1.3",

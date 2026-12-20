@@ -64,6 +64,10 @@ export class AssetMaintenanceAlertDto {
   @IsOptional()
   summary?: string;
 
+  @IsString()
+  @IsOptional()
+  message?: string;
+
   @IsArray()
   @IsOptional()
   discrepancies?: Array<Record<string, unknown>>;
@@ -100,6 +104,10 @@ export class ApDiscrepancyAlertDto {
   @IsString()
   @IsOptional()
   summary?: string;
+
+  @IsString()
+  @IsOptional()
+  message?: string;
 
   @IsArray()
   @IsOptional()

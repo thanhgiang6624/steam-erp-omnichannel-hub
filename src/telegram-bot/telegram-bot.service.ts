@@ -327,6 +327,7 @@ export class TelegramBotService implements OnModuleInit, OnModuleDestroy {
 
   private formatApDiscrepancyMessage(dto: AssetMaintenanceAlertDto): string {
     const discrepancyCount = dto.discrepancies?.length ?? 0;
+    const detailText = dto.summary || dto.message;
     return [
       '🚨 <b>CẢNH BÁO SAI LỆCH ĐỐI SOÁT 3 CHIỀU (AP - BR-04)</b>',
       `• Mã cảnh báo: <code>${dto.alert_id}</code>`,
@@ -336,7 +337,7 @@ export class TelegramBotService implements OnModuleInit, OnModuleDestroy {
         ? `• Số Hóa đơn NCC: <b>${dto.supplier_invoice_number}</b>`
         : null,
       dto.vendor_name ? `• Nhà cung cấp: ${dto.vendor_name}` : null,
-      dto.summary ? `• Chi tiết: ${dto.summary}` : null,
+      detailText ? `• Chi tiết: ${detailText}` : null,
       `• Số dòng sai lệch: ${discrepancyCount}`,
       discrepancyCount > 0
         ? `• Dữ liệu: <code>${JSON.stringify(dto.discrepancies)}</code>`
