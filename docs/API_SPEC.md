@@ -4,7 +4,7 @@
 
 - **Validation (`src/main.ts`):** Global `ValidationPipe({ whitelist: true, transform: true, enableImplicitConversion: true })`
 - **Exception Filter:** `AllExceptionsFilter` (`src/common/filters/http-exception.filter.ts`)
-- **Cross-References:** [01_BRD_AND_PROCESS_FLOW.md](./01_BRD_AND_PROCESS_FLOW.md) · [02_USER_STORIES_AND_AC.md](./02_USER_STORIES_AND_AC.md) · [05_TEST_CASES.csv](./05_TEST_CASES.csv)
+- **Cross-References:** [BRD.md](./BRD.md) · [SRS.md](./SRS.md) · [TEST_CASES.csv](./TEST_CASES.csv)
 
 ---
 

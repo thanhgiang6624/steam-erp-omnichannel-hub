@@ -2,7 +2,7 @@
 
 > **[BA ↔ DEV ↔ TEST]** · **Service:** `omnichannel-hub` (`project-2-omnichannel-hub`) · **Baseline:** `v1.0.0` · **Overall Verdict:** **CONDITIONALLY APPROVED FOR STAGING**
 
-- **Cross-References:** [01_BRD_AND_PROCESS_FLOW.md](./01_BRD_AND_PROCESS_FLOW.md) · [02_USER_STORIES_AND_AC.md](./02_USER_STORIES_AND_AC.md) · [03_API_DATA_AND_ERROR_SPEC.md](./03_API_DATA_AND_ERROR_SPEC.md) · [04_RTM.csv](./04_RTM.csv) · [05_TEST_CASES.csv](./05_TEST_CASES.csv)
+- **Cross-References:** [BRD.md](./BRD.md) · [SRS.md](./SRS.md) · [API_SPEC.md](./API_SPEC.md) · [RTM.csv](./RTM.csv) · [TEST_CASES.csv](./TEST_CASES.csv)
 
 ---
 
@@ -62,7 +62,7 @@ npm run demo
 
 | Vai trò | Xác nhận | Kết quả | Ngày |
 | :--- | :--- | :--- | :--- |
-| **Business Analyst** | 8 User Stories, Gherkin AC, `04_RTM.csv`, quy tắc `BR-01`, `BR-02`, `FR-OMS-04`, `BR-04` | Approved for Staging | `2026-12-21` |
+| **Business Analyst** | 8 User Stories, Gherkin AC, `RTM.csv`, quy tắc `BR-01`, `BR-02`, `FR-OMS-04`, `BR-04` | Approved for Staging | `2026-12-21` |
 | **Backend DEV (NestJS)** | 10 REST endpoints, Redis TTLs, `InternalApiKeyGuard`, multi-stage `Dockerfile` | Approved for Staging | `2026-12-21` |
 | **QA / Test Engineer** | 19/19 automated tests `PASS` (13 unit + 6 demo E2E), 5 defects `Closed` | Approved for Staging | `2026-12-21` |
 | **Tech Lead / DevOps** | Điều kiện thoát Staging: đóng `RISK-02`, `RISK-03`, `RISK-06` & benchmark k6 | Conditional Sign-Off | `2026-12-21` |

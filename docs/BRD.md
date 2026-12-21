@@ -4,7 +4,7 @@
 
 - **Domain:** STEAM Education ERP Ecosystem — Async Absorption, Payment Idempotency & Telegram BPM Hub
 - **Document Owner:** Technical Business Analyst (`BA × DEV × TEST`)
-- **Cross-References:** [02_USER_STORIES_AND_AC.md](./02_USER_STORIES_AND_AC.md) · [03_API_DATA_AND_ERROR_SPEC.md](./03_API_DATA_AND_ERROR_SPEC.md) · [04_RTM.csv](./04_RTM.csv) · [05_TEST_CASES.csv](./05_TEST_CASES.csv) · [06_UAT_AND_DEFECT_LOG.md](./06_UAT_AND_DEFECT_LOG.md)
+- **Cross-References:** [SRS.md](./SRS.md) · [API_SPEC.md](./API_SPEC.md) · [RTM.csv](./RTM.csv) · [TEST_CASES.csv](./TEST_CASES.csv) · [UAT_REPORT.md](./UAT_REPORT.md)
 
 ---
 
@@ -47,7 +47,7 @@ Trong chiến dịch tuyển sinh **Flashsale** của chuỗi đào tạo STEAM 
 ### 3.2. Out-of-Scope
 - Lưu trữ dữ liệu giao dịch gốc (học viên, đơn hàng, thanh toán, hóa đơn điện tử) — thuộc **Odoo Core (Project 1)** và **E-Invoice Service (Project 3A)**.
 - Thuật toán đối soát 3 chiều PO/GRN/Hóa đơn NCC và `immutable_audit_logs` — thuộc **Java AP Engine (Project 3B)**.
-- Xác thực chữ ký HMAC riêng của VietQR/MoMo (ghi nhận trong `RISK-06` ở [06_UAT_AND_DEFECT_LOG.md](./06_UAT_AND_DEFECT_LOG.md) trước khi nhận tiền thật trên Production).
+- Xác thực chữ ký HMAC riêng của VietQR/MoMo (ghi nhận trong `RISK-06` ở [UAT_REPORT.md](./UAT_REPORT.md) trước khi nhận tiền thật trên Production).
 - Giao diện Portal Landing Page công khai cho phụ huynh.
 
 ---

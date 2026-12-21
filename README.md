@@ -32,9 +32,9 @@ Trong vận hành chuỗi đào tạo STEAM đa chi nhánh, `omnichannel-hub` gi
 
 | Góc độ sở hữu | Sản phẩm bàn giao (Deliverables) |
 | :--- | :--- |
-| **Business Analyst (BA)** | [01_BRD_AND_PROCESS_FLOW.md](./docs/01_BRD_AND_PROCESS_FLOW.md) (`BR-01`, `BR-02`, `FR-OMS-04`, `BR-04`, As-Is/To-Be Mermaid), [02_USER_STORIES_AND_AC.md](./docs/02_USER_STORIES_AND_AC.md) (8 INVEST + Gherkin AC + Telegram UX), [04_RTM.csv](./docs/04_RTM.csv). |
-| **Backend Developer (DEV)** | NestJS 10 modular architecture, BullMQ `enrollment_queue` (`jobId = idempotency_key`, 3 retries, exp backoff `2000ms`), Redis `SET NX EX 60` idempotency guard, `InternalApiKeyGuard` (`crypto.timingSafeEqual`), multi-stage [Dockerfile](./Dockerfile) (**BUG-009**), [03_API_DATA_AND_ERROR_SPEC.md](./docs/03_API_DATA_AND_ERROR_SPEC.md). |
-| **QA / Test Engineer (TEST)** | Bộ kiểm thử tự động `19/19` (`13` unit + `6` demo E2E qua `npm test`), [05_TEST_CASES.csv](./docs/05_TEST_CASES.csv) và [06_UAT_AND_DEFECT_LOG.md](./docs/06_UAT_AND_DEFECT_LOG.md) (`BUG-HUB-01..05`, Demo Script, UAT Sign-off & 5 STAR Answers). |
+| **Business Analyst (BA)** | [BRD.md](./docs/BRD.md) (`BR-01`, `BR-02`, `FR-OMS-04`, `BR-04`, As-Is/To-Be Mermaid), [SRS.md](./docs/SRS.md) (8 INVEST + Gherkin AC + Telegram UX), [RTM.csv](./docs/RTM.csv). |
+| **Backend Developer (DEV)** | NestJS 10 modular architecture, BullMQ `enrollment_queue` (`jobId = idempotency_key`, 3 retries, exp backoff `2000ms`), Redis `SET NX EX 60` idempotency guard, `InternalApiKeyGuard` (`crypto.timingSafeEqual`), multi-stage [Dockerfile](./Dockerfile) (**BUG-009**), [API_SPEC.md](./docs/API_SPEC.md). |
+| **QA / Test Engineer (TEST)** | Bộ kiểm thử tự động `19/19` (`13` unit + `6` demo E2E qua `npm test`), [TEST_CASES.csv](./docs/TEST_CASES.csv) và [UAT_REPORT.md](./docs/UAT_REPORT.md) (`BUG-HUB-01..05`, Demo Script, UAT Sign-off & 5 STAR Answers). |
 
 ---
 
@@ -109,11 +109,11 @@ Phạm vi kiểm thử:
 
 | # | File | Owner View | Nội dung |
 | :--- | :--- | :--- | :--- |
-| 01 | [01_BRD_AND_PROCESS_FLOW.md](./docs/01_BRD_AND_PROCESS_FLOW.md) | `[BA hay viết]` | Business Problem, KPIs, Scope, RACI, As-Is/To-Be Mermaid, `BR-01..BR-05`, NFRs |
-| 02 | [02_USER_STORIES_AND_AC.md](./docs/02_USER_STORIES_AND_AC.md) | `[BA hay viết]` | 8 INVEST User Stories, Gherkin AC, Telegram Bot UX & Inline Keyboard Spec |
-| 03 | [03_API_DATA_AND_ERROR_SPEC.md](./docs/03_API_DATA_AND_ERROR_SPEC.md) | `[DEV cần BA viết]` | 10 REST Endpoints, `InternalApiKeyGuard`, Redis/BullMQ Schema, Sequence Diagrams, Error Catalog, `curl`/PowerShell |
-| 04 | [04_RTM.csv](./docs/04_RTM.csv) | `[BA ↔ TEST]` | Requirements Traceability Matrix (`FR/BR/NFR` -> Module/Endpoint -> `TC-*`) |
-| 05 | [05_TEST_CASES.csv](./docs/05_TEST_CASES.csv) | `[TEST cần BA viết]` | 24 Functional, Concurrency, DTO Regression, Security & Demo E2E Test Cases (RFC 4180) |
-| 06 | [06_UAT_AND_DEFECT_LOG.md](./docs/06_UAT_AND_DEFECT_LOG.md) | `[BA ↔ DEV ↔ TEST]` | Defect Log (`BUG-HUB-01..05`), Interactive Demo Script, UAT Sign-off, Residual Risks & 5 STAR Answers |
+| 01 | [BRD.md](./docs/BRD.md) | `[BA hay viết]` | Business Problem, KPIs, Scope, RACI, As-Is/To-Be Mermaid, `BR-01..BR-05`, NFRs |
+| 02 | [SRS.md](./docs/SRS.md) | `[BA hay viết]` | 8 INVEST User Stories, Gherkin AC, Telegram Bot UX & Inline Keyboard Spec |
+| 03 | [API_SPEC.md](./docs/API_SPEC.md) | `[DEV cần BA viết]` | 10 REST Endpoints, `InternalApiKeyGuard`, Redis/BullMQ Schema, Sequence Diagrams, Error Catalog, `curl`/PowerShell |
+| 04 | [RTM.csv](./docs/RTM.csv) | `[BA ↔ TEST]` | Requirements Traceability Matrix (`FR/BR/NFR` -> Module/Endpoint -> `TC-*`) |
+| 05 | [TEST_CASES.csv](./docs/TEST_CASES.csv) | `[TEST cần BA viết]` | 24 Functional, Concurrency, DTO Regression, Security & Demo E2E Test Cases (RFC 4180) |
+| 06 | [UAT_REPORT.md](./docs/UAT_REPORT.md) | `[BA ↔ DEV ↔ TEST]` | Defect Log (`BUG-HUB-01..05`), Interactive Demo Script, UAT Sign-off, Residual Risks & 5 STAR Answers |
 
 - CI Pipeline: [GitHub Actions Workflow](./.github/workflows/ci.yml) (`npm ci`, `npm run build`, `npm test` trên Node 20)

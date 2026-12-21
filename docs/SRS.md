@@ -3,7 +3,7 @@
 > **[BA hay viết]** · **Methodology:** INVEST User Stories + Gherkin (`Given / When / Then`) + Telegram Bot UX Spec (`LIVE` & `MOCK_MODE`)
 
 - **Service:** `omnichannel-hub` (`project-2-omnichannel-hub`) · **Baseline:** `v1.0.0`
-- **Cross-References:** [01_BRD_AND_PROCESS_FLOW.md](./01_BRD_AND_PROCESS_FLOW.md) · [03_API_DATA_AND_ERROR_SPEC.md](./03_API_DATA_AND_ERROR_SPEC.md) · [04_RTM.csv](./04_RTM.csv) · [05_TEST_CASES.csv](./05_TEST_CASES.csv)
+- **Cross-References:** [BRD.md](./BRD.md) · [API_SPEC.md](./API_SPEC.md) · [RTM.csv](./RTM.csv) · [TEST_CASES.csv](./TEST_CASES.csv)
 
 ---
 
@@ -24,9 +24,9 @@
 - **I (Independent):** Mỗi story gắn với 1 module/hành vi độc lập (`Enrollment`, `Webhook`, `TelegramBot`, `Notification`).
 - **N (Negotiable):** TTL (`60s`, `86400s`, `604800s`), retry (`3`), backoff (`2000ms`), chat ID đều có thể tinh chỉnh qua config/env.
 - **V (Valuable):** Bảo vệ trực tiếp KPI: `p95 <= 150ms`, `0%` trùng thanh toán, duyệt nợ di động tức thời, cảnh báo **BR-04** đúng kênh.
-- **E (Estimable):** Rõ ràng DTO, Redis key, HTTP code và Envelope code trong [03_API_DATA_AND_ERROR_SPEC.md](./03_API_DATA_AND_ERROR_SPEC.md).
+- **E (Estimable):** Rõ ràng DTO, Redis key, HTTP code và Envelope code trong [API_SPEC.md](./API_SPEC.md).
 - **S (Small):** Đủ gọn để hoàn thiện và kiểm thử tự động theo từng module.
-- **T (Testable):** `100%` Gherkin scenarios ánh xạ trực tiếp sang `TC-*` trong [05_TEST_CASES.csv](./05_TEST_CASES.csv).
+- **T (Testable):** `100%` Gherkin scenarios ánh xạ trực tiếp sang `TC-*` trong [TEST_CASES.csv](./TEST_CASES.csv).
 
 ---
 
