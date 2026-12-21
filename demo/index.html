@@ -3,510 +3,1744 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Omnichannel Hub — Interactive Live Demo (Project 2)</title>
+  <title>STEAM ERP — Omnichannel Hub</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #111c33;
-      --panel-alt: #172542;
-      --border: #26385d;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-dark: #0284c7;
-      --ok: #22c55e;
-      --ok-bg: rgba(34, 197, 94, 0.14);
-      --warn: #f59e0b;
-      --warn-bg: rgba(245, 158, 11, 0.14);
-      --err: #ef4444;
-      --err-bg: rgba(239, 68, 68, 0.14);
-      --info-bg: rgba(56, 189, 248, 0.14);
-      --radius: 12px;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --bg: #F7F8FA;
+      --surface: #FFFFFF;
+      --surface-alt: #F2F4F7;
+      --border: #E4E7EC;
+      --border-strong: #D0D5DD;
+      --text: #101828;
+      --text-2: #475467;
+      --muted: #667085;
+
+      --accent: #0F766E;
+      --accent-hover: #115E59;
+      --accent-soft: #F0FDFA;
+      --accent-border: #99F6E4;
+
+      --ok-bg: #ECFDF3;
+      --ok-text: #027A48;
+      --ok-border: #ABEFC6;
+      --warn-bg: #FFFAEB;
+      --warn-text: #B54708;
+      --warn-border: #FEDF89;
+      --err-bg: #FEF3F2;
+      --err-text: #B42318;
+      --err-border: #FECDCA;
+      --neutral-bg: #F2F4F7;
+      --neutral-text: #344054;
+      --neutral-border: #D0D5DD;
+
+      --sidebar-w: 248px;
+      --topbar-h: 56px;
+      --radius: 10px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, .04);
+      --shadow-lg: 0 12px 32px rgba(16, 24, 40, .10), 0 2px 6px rgba(16, 24, 40, .04);
+      --sans: Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
+
     * { box-sizing: border-box; }
+    html, body { height: 100%; }
     body {
       margin: 0;
       font-family: var(--sans);
-      background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
+      background: var(--bg);
       color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Application Shell */
+    .app-shell {
+      display: flex;
       min-height: 100vh;
     }
-    header {
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+      transition: transform 0.2s ease;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: var(--topbar-h);
+      padding: 0 18px;
       border-bottom: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(8px);
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+      letter-spacing: -0.015em;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .sidebar-section {
+      padding: 16px 12px 8px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .sidebar-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0 8px 8px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-2);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .nav-item:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+      font-weight: 600;
+    }
+
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      line-height: 1.25;
+    }
+
+    .nav-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .nav-item.active .nav-tag {
+      color: var(--accent);
+      opacity: 0.85;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding: 12px;
+      flex-shrink: 0;
+    }
+
+    .switcher-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-bottom: 10px;
+    }
+
+    .switcher-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      text-decoration: none;
+      font-size: 12.5px;
+      color: var(--text-2);
+      font-weight: 500;
+      border: 1px solid transparent;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .switcher-link:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .switcher-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+      font-weight: 600;
+    }
+
+    .switcher-port {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .switcher-link.active .switcher-port {
+      color: var(--accent);
+    }
+
+    .persist-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-2);
+      font-weight: 500;
+    }
+
+    .persist-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--ok-text);
+      flex-shrink: 0;
+    }
+
+    .persist-dot.off {
+      background: var(--muted);
+    }
+
+    .persist-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main area */
+    .main-shell {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Topbar */
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-    }
-    .header-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 14px 20px;
+      height: var(--topbar-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      padding: 0 28px;
+      z-index: 30;
     }
-    .brand { display: flex; flex-direction: column; gap: 2px; }
-    .brand h1 { margin: 0; font-size: 18px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
-    .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 34px;
+      height: 34px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text-2);
+      cursor: pointer;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .breadcrumb-sep { color: var(--border-strong); }
+    .breadcrumb-current { color: var(--text); font-weight: 600; }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-indicator.warn {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .status-indicator.err {
+      border-color: var(--err-border);
+      background: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    /* Workspace */
+    .workspace {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 28px 40px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .page-desc {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--text-2);
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-2);
+    }
+
+    .kpi-value {
+      margin-top: 6px;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Panels & Cards */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .grid-2-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .card-title-wrap {
+      min-width: 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .card-subtitle {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .card-body {
+      padding: 16px 18px;
+    }
+
+    .card-body.flush {
+      padding: 0;
+    }
+
+    /* Badges */
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 3px 9px;
+      gap: 5px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 600;
-      font-family: var(--mono);
       border: 1px solid transparent;
+      white-space: nowrap;
+      line-height: 1.5;
     }
-    .badge-ok { background: var(--ok-bg); color: #86efac; border-color: rgba(34,197,94,0.35); }
-    .badge-warn { background: var(--warn-bg); color: #fde68a; border-color: rgba(245,158,11,0.35); }
-    .badge-err { background: var(--err-bg); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
-    .badge-info { background: var(--info-bg); color: #7dd3fc; border-color: rgba(56,189,248,0.35); }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .container { max-width: 1280px; margin: 0 auto; padding: 18px 20px 40px; }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .kpi {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 14px;
-    }
-    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-val { font-size: 24px; font-weight: 700; margin-top: 4px; font-family: var(--mono); }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-    }
-    .tab-btn {
-      background: var(--panel);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
-    .tab-btn.active {
-      background: var(--accent-dark);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-      gap: 16px;
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .card h2 {
-      margin: 0 0 6px;
-      font-size: 15px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .card p.desc { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .badge-err { background: var(--err-bg); color: var(--err-text); border-color: var(--err-border); }
+    .badge-neutral { background: var(--neutral-bg); color: var(--neutral-text); border-color: var(--neutral-border); }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+
+    /* Forms */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 12px;
+      margin-bottom: 14px;
     }
-    .field { display: flex; flex-direction: column; gap: 4px; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
     .field.full { grid-column: 1 / -1; }
-    label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-    input, select, textarea {
-      background: #0b1222;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 13px;
-      font-family: var(--sans);
-      width: 100%;
-    }
-    textarea { font-family: var(--mono); font-size: 12px; resize: vertical; }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    button.btn {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 13px;
-      font-size: 12.5px;
+
+    label {
+      font-size: 12px;
       font-weight: 600;
-      cursor: pointer;
-      color: var(--text);
-      background: var(--panel-alt);
-      transition: transform 0.08s ease, border-color 0.15s ease;
+      color: var(--text-2);
     }
-    button.btn:hover { border-color: var(--accent); }
-    button.btn:active { transform: translateY(1px); }
-    button.btn-primary { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
-    button.btn-ok { background: #15803d; border-color: #22c55e; color: #fff; }
-    button.btn-warn { background: #b45309; border-color: #f59e0b; color: #fff; }
-    button.btn-err { background: #b91c1c; border-color: #ef4444; color: #fff; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td {
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--border);
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    input.mono-input {
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-2);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active { transform: translateY(0.5px); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #FFFFFF;
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-2);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-ok {
+      background: var(--ok-text);
+      border-color: var(--ok-text);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .btn-ok:hover {
+      background: #05603A;
+      border-color: #05603A;
+      color: #FFFFFF;
+    }
+
+    .btn-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+      font-weight: 600;
+    }
+
+    .btn-warn:hover {
+      background: #FEF0C7;
+      color: #93370D;
+    }
+
+    .btn-danger {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+      font-weight: 600;
+    }
+
+    .btn-danger:hover {
+      background: #FEE4E2;
+      color: #912018;
+    }
+
+    .btn-danger-solid {
+      background: var(--err-text);
+      border-color: var(--err-text);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .btn-danger-solid:hover {
+      background: #912018;
+      border-color: #912018;
+      color: #FFFFFF;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Segmented toggle for API Key */
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .seg-btn.active.err {
+      color: var(--err-text);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    thead th {
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       text-align: left;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
       vertical-align: top;
     }
-    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; }
-    td code, .mono { font-family: var(--mono); font-size: 11.5px; }
-    .table-wrap { overflow-x: auto; }
-    .empty { color: var(--muted); font-size: 12.5px; padding: 14px 0; text-align: center; }
-    .tg-msg {
-      background: #0b1222;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
+
+    tbody tr:last-child td {
+      border-bottom: none;
     }
-    .tg-msg-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-      flex-wrap: wrap;
+
+    tbody tr:hover td {
+      background: #FAFBFC;
     }
-    .tg-text {
-      white-space: pre-wrap;
+
+    .mono {
       font-family: var(--mono);
       font-size: 12px;
-      line-height: 1.5;
-      color: #dbeafe;
-      margin: 6px 0;
     }
-    pre.json-box {
-      background: #080e1c;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .cell-sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .inline-code {
       font-family: var(--mono);
       font-size: 11.5px;
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 1px 5px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+
+    .empty-state {
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* JSON preview */
+    pre.json-box {
+      margin: 12px 0 0;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.5;
       overflow-x: auto;
-      max-height: 260px;
-      margin: 8px 0 0;
-      color: #bae6fd;
+      max-height: 240px;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      background: #1e293b;
-      color: #fff;
-      border: 1px solid var(--accent);
-      border-radius: 10px;
-      padding: 10px 14px;
+
+    .resp-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+
+    /* Telegram / Slack Style Bubbles */
+    .bubble-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tg-bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+
+    .tg-bubble.manager {
+      border-left: 3px solid var(--warn-text);
+    }
+
+    .tg-bubble.instructor {
+      border-left: 3px solid var(--accent);
+    }
+
+    .tg-bubble.tech {
+      border-left: 3px solid var(--text-2);
+    }
+
+    .tg-bubble-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tg-bubble-sender {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .tg-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tg-avatar.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .tg-avatar.neutral {
+      background: var(--neutral-bg);
+      border-color: var(--neutral-border);
+      color: var(--neutral-text);
+    }
+
+    .tg-bubble-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .tg-bubble-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .tg-bubble-body {
+      font-size: 13px;
+      color: var(--text-2);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      margin: 0;
+    }
+
+    .tg-bubble-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .note-box {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 7px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 12px;
+    }
+
+    .info-callout {
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
       font-size: 12.5px;
-      max-width: 420px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-      display: none;
-      z-index: 50;
+      color: var(--text-2);
+      margin-bottom: 14px;
     }
+
+    /* Slide-over Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 24, 40, 0.25);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(520px, 100vw);
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.22s ease;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      height: var(--topbar-h);
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .drawer-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px;
+    }
+
+    .log-entry {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      background: var(--surface);
+    }
+
+    .log-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .log-endpoint {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .log-path {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .log-meta {
+      margin-top: 5px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Toast (top-right, auto-dismiss 4s) */
+    .toast-region {
+      position: fixed;
+      top: 68px;
+      right: 20px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      min-width: 260px;
+      max-width: 380px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--accent);
+      box-shadow: var(--shadow-lg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.4;
+      display: none;
+    }
+
     .toast.show { display: block; }
-    @media (max-width: 680px) {
+    .toast.ok { border-left-color: var(--ok-text); }
+    .toast.warn { border-left-color: var(--warn-text); }
+    .toast.err { border-left-color: var(--err-text); }
+
+    .toast-title {
+      font-weight: 600;
+      color: var(--text);
+      font-size: 12.5px;
+    }
+
+    .toast-desc {
+      margin-top: 2px;
+      color: var(--text-2);
+      font-size: 12px;
+    }
+
+    /* Sidebar mobile backdrop */
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 24, 40, 0.25);
+      z-index: 35;
+    }
+
+    /* Responsive */
+    @media (max-width: 1080px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .grid-2-equal { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        transform: translateX(-100%);
+        box-shadow: var(--shadow-lg);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.open { display: block; }
+      .main-shell { margin-left: 0; }
+      .menu-toggle { display: inline-flex; }
+      .topbar { padding: 0 16px; }
+      .workspace { padding: 18px 16px 36px; }
+      .status-indicator span.label-hide { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: 1fr; }
       .form-grid { grid-template-columns: 1fr; }
-      .grid-2 { grid-template-columns: 1fr; }
+      .topbar-right { gap: 6px; }
+      .btn-reset-label { display: none; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <h1>⚡ Omnichannel Hub <span class="badge badge-info">MOCK_MODE</span></h1>
-        <p>Project 2 · BullMQ Flashsale Absorption · Redis <code>SET NX EX 60</code> Payment Idempotency · Telegram BPM · Zero-Dependency Demo</p>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Điều hướng phân hệ">
+      <div class="sidebar-brand">
+        <svg class="brand-logo" viewBox="0 0 28 28" aria-hidden="true">
+          <rect x="0" y="0" width="28" height="28" rx="7" fill="#0F766E"></rect>
+          <path d="M7 9.5H15.5M15.5 9.5L13 7M15.5 9.5L13 12" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+          <path d="M21 18.5H12.5M12.5 18.5L15 16M12.5 18.5L15 21" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+          <circle cx="20" cy="9.5" r="2" fill="#FFFFFF"></circle>
+          <circle cx="8" cy="18.5" r="2" fill="#FFFFFF"></circle>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">STEAM ERP</span>
+          <span class="brand-sub">Omnichannel Hub</span>
+        </div>
       </div>
-      <div class="header-actions">
-        <span id="healthBadge" class="badge badge-ok">● /health: UP</span>
-        <span id="upstreamBadge" class="badge badge-ok">Odoo Upstream: HEALTHY</span>
-        <button class="btn" onclick="refreshState()">↻ Refresh</button>
-        <button class="btn btn-err" onclick="resetDemo()">Reset Demo</button>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Nghiệp vụ tích hợp</div>
+        <nav class="nav-list" role="tablist">
+          <button class="nav-item active" data-tab="tab-flashsale" data-title="Hàng đợi Flashsale" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3L3 8l9 5 9-5-9-5z"></path>
+              <path d="M3 13l9 5 9-5"></path>
+              <path d="M3 18l9 5 9-5"></path>
+            </svg>
+            <span class="nav-meta">
+              <span class="nav-title">Hàng đợi Flashsale</span>
+              <span class="nav-tag">BullMQ</span>
+            </span>
+          </button>
+
+          <button class="nav-item" data-tab="tab-payment" data-title="Chống trùng thanh toán" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3l8 4v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V7l8-4z"></path>
+              <path d="M9 12l2 2 4-4"></path>
+            </svg>
+            <span class="nav-meta">
+              <span class="nav-title">Chống trùng thanh toán</span>
+              <span class="nav-tag">Redis</span>
+            </span>
+          </button>
+
+          <button class="nav-item" data-tab="tab-telegram" data-title="Hộp thư Telegram Bot" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span class="nav-meta">
+              <span class="nav-title">Hộp thư Telegram Bot</span>
+              <span class="nav-tag">MOCK_MODE</span>
+            </span>
+          </button>
+
+          <button class="nav-item" data-tab="tab-alerts" data-title="Cảnh báo & Bảo mật" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+            </svg>
+            <span class="nav-meta">
+              <span class="nav-title">Cảnh báo &amp; Bảo mật</span>
+              <span class="nav-tag">API Key</span>
+            </span>
+          </button>
+        </nav>
       </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-label">Chuyển phân hệ</div>
+        <div class="switcher-list">
+          <a class="switcher-link" href="http://localhost:8069" target="_blank" rel="noopener">
+            <span>Core ERP</span>
+            <span class="switcher-port">:8069</span>
+          </a>
+          <a class="switcher-link active" href="http://localhost:3000" aria-current="page">
+            <span>Omnichannel Hub</span>
+            <span class="switcher-port">:3000</span>
+          </a>
+          <a class="switcher-link" href="http://localhost:5080" target="_blank" rel="noopener">
+            <span>Finance &amp; AP</span>
+            <span class="switcher-port">:5080</span>
+          </a>
+        </div>
+        <div class="persist-pill" id="persistPill" title="Chưa ghi dữ liệu ra đĩa">
+          <span class="persist-dot off" id="persistDot"></span>
+          <span class="persist-text" id="persistLabel">Lưu tự động • bộ nhớ</span>
+        </div>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+
+    <!-- Main Shell -->
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" type="button" aria-label="Mở menu" onclick="openSidebar()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+              <path d="M4 7h16M4 12h16M4 17h16"></path>
+            </svg>
+          </button>
+          <div class="breadcrumb">
+            <span>STEAM ERP</span>
+            <span class="breadcrumb-sep">/</span>
+            <span>Omnichannel Hub</span>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current" id="breadcrumbCurrent">Hàng đợi Flashsale</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="status-indicator" id="systemStatus" title="Trạng thái dịch vụ và kết nối Odoo Core">
+            <span class="status-dot"></span>
+            <span id="systemStatusText">Hoạt động</span>
+          </span>
+          <button class="btn" type="button" onclick="openDrawer()">
+            Nhật ký API
+            <span class="count-pill" id="logCountPill">0</span>
+          </button>
+          <button class="btn btn-ghost" type="button" onclick="resetDemo()" title="Khôi phục dữ liệu mẫu">
+            <span class="btn-reset-label">Khôi phục dữ liệu mẫu</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" id="pageTitle">Hàng đợi Flashsale</h1>
+            <p class="page-desc" id="pageDesc">Hấp thụ lưu lượng đăng ký khóa học qua BullMQ, chống trùng bằng Redis và kiểm tra hạn mức công nợ BR-01.</p>
+          </div>
+          <span class="badge badge-accent">MOCK_MODE</span>
+        </div>
+
+        <!-- 4 Flat KPI Cards -->
+        <section class="kpi-grid" aria-label="Chỉ số vận hành">
+          <div class="kpi-card">
+            <div class="kpi-label">Đơn đã chuyển Odoo</div>
+            <div class="kpi-value" id="kpiEnrollOdoo">0</div>
+            <div class="kpi-sub">Trùng lặp đã chặn: <span id="kpiEnrollDedup">0</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Thanh toán gọi Odoo</div>
+            <div class="kpi-value" id="kpiPayOdoo">0</div>
+            <div class="kpi-sub">Replay 200: <span id="kpiPayReplay">0</span> · Khóa 409: <span id="kpiPay409">0</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Khóa Redis hoạt động</div>
+            <div class="kpi-value" id="kpiRedisCount">0</div>
+            <div class="kpi-sub">Cơ chế <span class="mono">SET NX EX</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Tin nhắn Telegram</div>
+            <div class="kpi-value" id="kpiTgCount">0</div>
+            <div class="kpi-sub">Chờ duyệt BR-01: <span id="kpiPendingApr">0</span></div>
+          </div>
+        </section>
+
+        <!-- TAB 1: Flashsale BullMQ -->
+        <section id="tab-flashsale" class="tab-panel active">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-wrap">
+                  <h2 class="card-title">Tiếp nhận đơn đăng ký khóa học</h2>
+                  <p class="card-subtitle">Mô phỏng Flashsale BullMQ Burst (<span class="inline-code">POST /api/v1/hub/enrollments</span>)</p>
+                </div>
+                <span class="badge badge-neutral">HTTP 202</span>
+              </div>
+              <div class="card-body">
+                <div class="info-callout">
+                  Hệ thống trả <span class="inline-code">HTTP 202 ENROLLMENT_QUEUED</span> ngay lập tức. Nếu công nợ còn lại vượt <strong>5.000.000 VNĐ (BR-01)</strong>, worker tự động gửi thẻ phê duyệt sang hộp thư Telegram Bot.
+                </div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="enrKey">Khóa Idempotency</label>
+                    <input id="enrKey" class="mono-input" value="ENR-TEST-001" />
+                  </div>
+                  <div class="field">
+                    <label for="enrStudent">Họ tên học viên</label>
+                    <input id="enrStudent" value="Nguyễn Minh Khôi" />
+                  </div>
+                  <div class="field">
+                    <label for="enrCourse">Mã khóa học</label>
+                    <input id="enrCourse" class="mono-input" value="STEAM-ROBOTICS-101" />
+                  </div>
+                  <div class="field">
+                    <label for="enrClass">Mã lớp học</label>
+                    <input id="enrClass" class="mono-input" value="CLS-HN01-T7CN" />
+                  </div>
+                  <div class="field">
+                    <label for="enrFee">Học phí (VNĐ)</label>
+                    <input id="enrFee" type="number" class="num" value="8500000" />
+                  </div>
+                  <div class="field">
+                    <label for="enrPaid">Đã thanh toán (VNĐ)</label>
+                    <input id="enrPaid" type="number" class="num" value="3000000" />
+                  </div>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-primary" type="button" onclick="submitEnrollment()">Gửi đơn đăng ký (202)</button>
+                  <button class="btn" type="button" onclick="submitEnrollment()">Gửi trùng khóa</button>
+                  <button class="btn btn-warn" type="button" onclick="triggerBurst()">Burst 5 đơn + 1 trùng</button>
+                  <button class="btn btn-ghost" type="button" onclick="lookupEnrollment()">Tra cứu trạng thái</button>
+                </div>
+                <div class="resp-meta">
+                  <span>Phản hồi JSON gần nhất</span>
+                </div>
+                <pre id="enrLastResp" class="json-box">{ "ghi_chu": "Gửi đơn hoặc chạy Burst 5 đơn + 1 trùng để xem JSON Envelope." }</pre>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-wrap">
+                  <h2 class="card-title">Hàng đợi xử lý BullMQ</h2>
+                  <p class="card-subtitle"><span class="inline-code">enrollment_queue</span> · Thử lại tối đa 3 lần, backoff 2.000ms, TTL Redis 86.400s</p>
+                </div>
+                <span class="badge badge-neutral" id="enrollCountBadge">0 đơn</span>
+              </div>
+              <div class="card-body flush">
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Khóa / Học viên</th>
+                        <th>Công nợ (BR-01)</th>
+                        <th>Trạng thái</th>
+                        <th>Lượt chặn trùng</th>
+                      </tr>
+                    </thead>
+                    <tbody id="enrollTableBody">
+                      <tr><td colspan="4" class="empty-state">Chưa có đơn đăng ký nào trong hàng đợi.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: Payment Idempotency & Redis -->
+        <section id="tab-payment" class="tab-panel">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-wrap">
+                  <h2 class="card-title">Kiểm soát Idempotency Webhook thanh toán</h2>
+                  <p class="card-subtitle">Khóa nguyên tử <span class="inline-code">SET idempotency:payment:{key} "LOCKED" NX EX 60</span></p>
+                </div>
+                <span class="badge badge-neutral" id="upstreamInlineBadge">Odoo: Sẵn sàng</span>
+              </div>
+              <div class="card-body">
+                <div class="info-callout">
+                  Lần lặp lại sau khi hoàn tất trả bản lưu đệm <strong>HTTP 200</strong> (0 lần gọi Odoo). Giao dịch đang khóa trả <strong>HTTP 409</strong>. Lỗi upstream <strong>HTTP 502</strong> tự động <span class="inline-code">DEL</span> nhả khóa để cho phép thử lại.
+                </div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="payGateway">Cổng thanh toán</label>
+                    <select id="payGateway">
+                      <option value="vietqr">VietQR (/webhooks/vietqr)</option>
+                      <option value="momo">MoMo (/webhooks/momo)</option>
+                      <option value="payment">Chung (/webhooks/payment)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="payKey">Khóa Idempotency</label>
+                    <input id="payKey" class="mono-input" value="PAY-VIETQR-TXN99887766" />
+                  </div>
+                  <div class="field">
+                    <label for="payOrder">Mã đơn hàng</label>
+                    <input id="payOrder" class="mono-input" value="SO-2026-01042" />
+                  </div>
+                  <div class="field">
+                    <label for="payAmount">Số tiền (VNĐ)</label>
+                    <input id="payAmount" type="number" class="num" value="5500000" />
+                  </div>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-primary" type="button" onclick="sendPayment()">Gửi lần đầu</button>
+                  <button class="btn btn-ok" type="button" onclick="sendPayment()">Gửi lặp 200 Replay</button>
+                  <button class="btn btn-warn" type="button" onclick="simulateLock()">Giả lập đang xử lý 409</button>
+                  <button class="btn btn-danger" type="button" id="toggleFailBtn" onclick="toggleUpstreamFail()">Bật/Tắt lỗi Odoo 502: TẮT</button>
+                </div>
+                <div class="resp-meta">
+                  <span>Phản hồi JSON gần nhất</span>
+                </div>
+                <pre id="payLastResp" class="json-box">{ "ghi_chu": "Gửi webhook VietQR/MoMo để kiểm chứng SET NX EX 60, Replay 200, Conflict 409 và DEL mở khóa." }</pre>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-wrap">
+                  <h2 class="card-title">Lịch sử tiếp nhận thanh toán</h2>
+                  <p class="card-subtitle">Theo dõi từng yêu cầu webhook có chuyển tiếp sang Odoo Core hay không</p>
+                </div>
+                <span class="badge badge-neutral" id="payCountBadge">0 giao dịch</span>
+              </div>
+              <div class="card-body flush">
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Khóa / Số tiền</th>
+                        <th>Cổng</th>
+                        <th>Kết quả</th>
+                        <th>Gọi Odoo</th>
+                      </tr>
+                    </thead>
+                    <tbody id="payTableBody">
+                      <tr><td colspan="4" class="empty-state">Chưa có giao dịch thanh toán nào.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title">Khóa Redis trực tiếp &amp; TTL</h2>
+                <p class="card-subtitle">Danh sách khóa Idempotency, trạng thái đơn hàng và ngữ cảnh phê duyệt đang lưu</p>
+              </div>
+              <span class="badge badge-accent" id="redisCountBadge">0 khóa</span>
+            </div>
+            <div class="card-body flush">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Redis Key</th>
+                      <th>Loại</th>
+                      <th>TTL còn lại</th>
+                      <th>Nội dung xem trước</th>
+                    </tr>
+                  </thead>
+                  <tbody id="redisTableBody">
+                    <tr><td colspan="4" class="empty-state">Kho Redis hiện đang trống.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Telegram Bot Inbox -->
+        <section id="tab-telegram" class="tab-panel">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-wrap">
+                  <h2 class="card-title">Điểm danh giảng viên qua Telegram</h2>
+                  <p class="card-subtitle">Mô phỏng lệnh <span class="inline-code">/checkin</span> từ thiết bị di động (<span class="inline-code">MOCK_MODE</span>)</p>
+                </div>
+                <span class="badge badge-accent">/checkin</span>
+              </div>
+              <div class="card-body">
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="chkInstructor">Mã giảng viên</label>
+                    <input id="chkInstructor" class="mono-input" value="EMP-GV-012" />
+                  </div>
+                  <div class="field">
+                    <label for="chkClass">Mã lớp học</label>
+                    <input id="chkClass" class="mono-input" value="CLS-HN01-T7CN" />
+                  </div>
+                  <div class="field full">
+                    <label for="chkSession">Mã buổi học</label>
+                    <input id="chkSession" class="mono-input" value="SES-20261212-01" />
+                  </div>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-primary" type="button" onclick="sendCheckin()">Gửi lệnh /checkin</button>
+                </div>
+                <div class="resp-meta">
+                  <span>Phản hồi JSON gần nhất</span>
+                </div>
+                <pre id="chkLastResp" class="json-box">{ "ghi_chu": "Kết quả CHECKIN_RECORDED cùng danh sách thiết bị bàn giao sẽ hiển thị tại đây." }</pre>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-wrap">
+                  <h2 class="card-title">Thẻ phê duyệt hạn mức nợ (BR-01)</h2>
+                  <p class="card-subtitle">Xác nhận hoặc từ chối trực tiếp để cập nhật trạng thái đơn đăng ký trong Redis</p>
+                </div>
+                <span class="badge badge-warn" id="aprCountBadge">0 chờ duyệt</span>
+              </div>
+              <div class="card-body">
+                <div id="approvalCardsBox" class="bubble-list">
+                  <div class="empty-state">Chưa có thẻ phê duyệt BR-01. Hãy gửi đơn có công nợ vượt 5.000.000 VNĐ ở mục Hàng đợi Flashsale.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title">Hộp thư Telegram Bot trực tiếp</h2>
+                <p class="card-subtitle">Chế độ <span class="inline-code">MOCK_MODE</span> — Mã tin nhắn mô phỏng từ 99401 trở lên</p>
+              </div>
+              <span class="badge badge-neutral" id="tgCountBadge">0 tin nhắn</span>
+            </div>
+            <div class="card-body">
+              <div id="telegramInboxBox" class="bubble-list">
+                <div class="empty-state">Hộp thư Telegram đang trống.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: Internal Alerts & Security -->
+        <section id="tab-alerts" class="tab-panel">
+          <div class="grid-2-equal">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-wrap">
+                  <h2 class="card-title">Gửi cảnh báo nội bộ</h2>
+                  <p class="card-subtitle">Xác thực <span class="inline-code">X-Internal-Api-Key</span> bằng <span class="inline-code">crypto.timingSafeEqual</span></p>
+                </div>
+                <span class="badge badge-neutral" id="keyModeBadge">Khóa hợp lệ (200)</span>
+              </div>
+              <div class="card-body">
+                <div class="field" style="margin-bottom: 12px;">
+                  <label>Chế độ khóa xác thực nhanh</label>
+                  <div>
+                    <div class="segmented" role="group" aria-label="Chọn chế độ API key">
+                      <button type="button" class="seg-btn active" id="segValidKey" onclick="setKeyMode('valid')">Khóa hợp lệ (200)</button>
+                      <button type="button" class="seg-btn" id="segWrongKey" onclick="setKeyMode('wrong')">Khóa sai (401)</button>
+                      <button type="button" class="seg-btn" id="segMissingKey" onclick="setKeyMode('missing')">Thiếu khóa (401)</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="field full">
+                    <label for="alertApiKey">Header X-Internal-Api-Key</label>
+                    <input id="alertApiKey" class="mono-input" value="demo_internal_secret_2026" />
+                  </div>
+                  <div class="field full">
+                    <label for="alertText">Chi tiết cảnh báo (summary / message)</label>
+                    <input id="alertText" value="Phát hiện sai lệch số lượng 8 (GRN) so với 10 (Hóa đơn)" />
+                  </div>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-primary" type="button" onclick="sendApAlert('ap-discrepancy')">Cảnh báo Sai lệch AP (BR-04)</button>
+                  <button class="btn btn-warn" type="button" onclick="sendApAlert('asset-maintenance')">Gửi AP qua /asset-maintenance</button>
+                  <button class="btn" type="button" onclick="sendAmsAlert()">Cảnh báo Bảo trì AMS</button>
+                </div>
+                <div class="resp-meta">
+                  <span>Phản hồi JSON gần nhất</span>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="openDrawer()">Mở Nhật ký API</button>
+                </div>
+                <pre id="alertLastResp" class="json-box">{ "ghi_chu": "Chuyển đổi giữa Khóa hợp lệ (200) và Khóa sai/thiếu (401 ERR_UNAUTHORIZED) để kiểm chứng bảo mật." }</pre>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-wrap">
+                  <h2 class="card-title">Tổng quan bảo mật &amp; định tuyến cảnh báo</h2>
+                  <p class="card-subtitle">Chính sách xác thực service-to-service giữa Odoo, Java AP Engine và Hub</p>
+                </div>
+                <span class="badge badge-accent">BR-04</span>
+              </div>
+              <div class="card-body">
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Endpoint nội bộ</th>
+                        <th>Kênh nhận Telegram</th>
+                        <th>Yêu cầu bảo mật</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><span class="inline-code">/notifications/ap-discrepancy</span></td>
+                        <td><span class="badge badge-warn">MANAGER</span></td>
+                        <td><span class="inline-code">X-Internal-Api-Key</span></td>
+                      </tr>
+                      <tr>
+                        <td><span class="inline-code">/notifications/asset-maintenance</span></td>
+                        <td><span class="badge badge-neutral">TECH</span> / <span class="badge badge-warn">MANAGER</span></td>
+                        <td><span class="inline-code">X-Internal-Api-Key</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="info-callout" style="margin-top: 14px; margin-bottom: 0;">
+                  Khóa mặc định môi trường demo: <span class="inline-code" id="secretHint">demo_internal_secret_2026</span>. Khi gửi với khóa sai hoặc thiếu header, hệ thống từ chối ngay với <span class="inline-code">HTTP 401 ERR_UNAUTHORIZED</span> và không đẩy tin sang Telegram.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
-  </header>
+  </div>
 
-  <main class="container">
-    <section class="kpi-grid">
-      <div class="kpi"><div class="kpi-label">Odoo Enrollment Calls</div><div class="kpi-val" id="kpiEnrollOdoo">0</div></div>
-      <div class="kpi"><div class="kpi-label">Enrollment Dedup Hits</div><div class="kpi-val" id="kpiEnrollDedup">0</div></div>
-      <div class="kpi"><div class="kpi-label">Odoo Payment Calls</div><div class="kpi-val" id="kpiPayOdoo">0</div></div>
-      <div class="kpi"><div class="kpi-label">Payment Replays (200)</div><div class="kpi-val" id="kpiPayReplay">0</div></div>
-      <div class="kpi"><div class="kpi-label">Lock Conflicts (409)</div><div class="kpi-val" id="kpiPay409">0</div></div>
-      <div class="kpi"><div class="kpi-label">Telegram Messages</div><div class="kpi-val" id="kpiTgCount">0</div></div>
-    </section>
+  <!-- Slide-over API Log Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="apiDrawer" aria-label="Nhật ký API">
+    <div class="drawer-header">
+      <h2 class="drawer-title">Nhật ký API &amp; JSON Envelope</h2>
+      <button class="btn btn-ghost btn-sm" type="button" onclick="closeDrawer()">Đóng</button>
+    </div>
+    <div class="drawer-body" id="envelopeList">
+      <div class="empty-state">Chưa có bản ghi API nào.</div>
+    </div>
+  </aside>
 
-    <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="tab-flashsale">1. Flashsale BullMQ Burst</button>
-      <button class="tab-btn" data-tab="tab-payment">2. Payment Idempotency & Redis</button>
-      <button class="tab-btn" data-tab="tab-telegram">3. Telegram Inbox & /checkin</button>
-      <button class="tab-btn" data-tab="tab-alerts">4. Internal Alerts & Envelope Log</button>
-    </nav>
-
-    <!-- TAB 1: Flashsale BullMQ Burst -->
-    <section id="tab-flashsale" class="tab-panel active">
-      <div class="grid-2">
-        <div class="card">
-          <h2>Enqueue Enrollment <code>POST /api/v1/hub/enrollments</code></h2>
-          <p class="desc">Trả <code>HTTP 202 ENROLLMENT_QUEUED</code> tức thì. Nếu nợ còn lại (<code>tuition_fee - paid_amount</code>) vượt <b>5,000,000 VND (BR-01)</b>, worker tự đẩy thẻ phê duyệt sang Tab 3 (Telegram Inbox).</p>
-          <div class="form-grid">
-            <div class="field">
-              <label for="enrKey">idempotency_key</label>
-              <input id="enrKey" value="ENR-TEST-001" />
-            </div>
-            <div class="field">
-              <label for="enrStudent">student.full_name</label>
-              <input id="enrStudent" value="Nguyễn Minh Khôi" />
-            </div>
-            <div class="field">
-              <label for="enrCourse">course_code</label>
-              <input id="enrCourse" value="STEAM-ROBOTICS-101" />
-            </div>
-            <div class="field">
-              <label for="enrClass">classroom_code</label>
-              <input id="enrClass" value="CLS-HN01-T7CN" />
-            </div>
-            <div class="field">
-              <label for="enrFee">tuition_fee (VND)</label>
-              <input id="enrFee" type="number" value="8500000" />
-            </div>
-            <div class="field">
-              <label for="enrPaid">paid_amount (VND)</label>
-              <input id="enrPaid" type="number" value="3000000" />
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" onclick="submitEnrollment()">Send Enrollment (202)</button>
-            <button class="btn" onclick="submitEnrollment()">Submit Duplicate Key</button>
-            <button class="btn btn-warn" onclick="triggerBurst()">⚡ Trigger 5x Burst + 1 Dup</button>
-            <button class="btn" onclick="lookupEnrollment()">GET Status</button>
-          </div>
-          <pre id="enrLastResp" class="json-box">{ "hint": "Gửi đơn hoặc Trigger 5x Burst để xem phản hồi HTTP 202 JSON Envelope..." }</pre>
-        </div>
-
-        <div class="card">
-          <h2>Queue Monitor (<code>enrollment_queue</code>)</h2>
-          <p class="desc">Cấu hình mô phỏng giống NestJS: <code>jobId = idempotency_key</code>, <code>attempts = 3</code>, backoff <code>exponential 2000ms</code>, TTL Redis <code>86400s</code>.</p>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Key / Student</th>
-                  <th>Debt (BR-01)</th>
-                  <th>Status</th>
-                  <th>Dedup</th>
-                </tr>
-              </thead>
-              <tbody id="enrollTableBody">
-                <tr><td colspan="4" class="empty">Chưa có đơn đăng ký nào.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: Payment Idempotency & Live Redis Keys -->
-    <section id="tab-payment" class="tab-panel">
-      <div class="grid-2">
-        <div class="card">
-          <h2>Payment Webhook Guard <code>FR-OMS-04</code></h2>
-          <p class="desc">Khóa nguyên tử <code>SET idempotency:payment:{key} "LOCKED" NX EX 60</code>. Lần lặp lại sau hoàn tất trả cache <code>200</code> (<b>0 Odoo call</b>). Đang <code>LOCKED</code> trả <code>409</code>. Lỗi <code>502</code> gọi <code>DEL</code> nhả khóa.</p>
-          <div class="form-grid">
-            <div class="field">
-              <label for="payGateway">Webhook Route</label>
-              <select id="payGateway">
-                <option value="vietqr">/webhooks/vietqr (VIETQR)</option>
-                <option value="momo">/webhooks/momo (MOMO)</option>
-                <option value="payment">/webhooks/payment (generic)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="payKey">idempotency_key</label>
-              <input id="payKey" value="PAY-VIETQR-TXN99887766" />
-            </div>
-            <div class="field">
-              <label for="payOrder">order_name</label>
-              <input id="payOrder" value="SO-2026-01042" />
-            </div>
-            <div class="field">
-              <label for="payAmount">amount (VND)</label>
-              <input id="payAmount" type="number" value="5500000" />
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" onclick="sendPayment()">Send Payment Webhook</button>
-            <button class="btn btn-ok" onclick="sendPayment()">Replay Duplicate (200 Cache)</button>
-            <button class="btn btn-warn" onclick="simulateLock()">Simulate In-Flight Lock (409)</button>
-            <button class="btn btn-err" id="toggleFailBtn" onclick="toggleUpstreamFail()">Toggle Upstream Fail (502): OFF</button>
-          </div>
-          <pre id="payLastResp" class="json-box">{ "hint": "Gửi webhook VietQR/MoMo để kiểm chứng SET NX EX 60, replay 200, conflict 409 và DEL unlock..." }</pre>
-        </div>
-
-        <div class="card">
-          <h2>Payment Delivery Log</h2>
-          <p class="desc">Mỗi dòng ghi rõ có gọi sang Odoo Core hay không (<code>odoo_called</code>).</p>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Key</th>
-                  <th>GW</th>
-                  <th>Outcome</th>
-                  <th>Odoo?</th>
-                </tr>
-              </thead>
-              <tbody id="payTableBody">
-                <tr><td colspan="4" class="empty">Chưa có giao dịch thanh toán nào.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Live Simulated Redis Keys &amp; TTLs <span id="redisCountBadge" class="badge badge-info">0 keys</span></h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Redis Key</th>
-                <th>Type</th>
-                <th>TTL (s)</th>
-                <th>Value Preview</th>
-              </tr>
-            </thead>
-            <tbody id="redisTableBody">
-              <tr><td colspan="4" class="empty">Redis đang trống.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: Telegram Bot Live Inbox & /checkin -->
-    <section id="tab-telegram" class="tab-panel">
-      <div class="grid-2">
-        <div class="card">
-          <h2>Instructor Mobile <code>/checkin</code></h2>
-          <p class="desc">Gọi <code>POST /api/v1/hub/telegram/simulate-checkin</code> mô phỏng lệnh Telegram <code>/checkin &lt;instructor&gt; &lt;class&gt; &lt;session&gt;</code>.</p>
-          <div class="form-grid">
-            <div class="field">
-              <label for="chkInstructor">instructor_code</label>
-              <input id="chkInstructor" value="EMP-GV-012" />
-            </div>
-            <div class="field">
-              <label for="chkClass">classroom_code</label>
-              <input id="chkClass" value="CLS-HN01-T7CN" />
-            </div>
-            <div class="field full">
-              <label for="chkSession">session_code</label>
-              <input id="chkSession" value="SES-20261212-01" />
-            </div>
-          </div>
-          <button class="btn btn-primary" onclick="sendCheckin()">Send /checkin</button>
-          <pre id="chkLastResp" class="json-box">{ "hint": "Phản hồi CHECKIN_RECORDED cùng danh sách thiết bị assigned_assets..." }</pre>
-        </div>
-
-        <div class="card">
-          <h2>Pending BR-01 Approval Cards</h2>
-          <p class="desc">Bấm <b>Phê duyệt</b> hoặc <b>Từ chối</b> để gọi <code>POST /api/v1/hub/telegram/simulate-approval</code> và cập nhật trạng thái đơn đăng ký trong Redis.</p>
-          <div id="approvalCardsBox"><div class="empty">Chưa có thẻ phê duyệt BR-01. Hãy gửi đơn có nợ &gt; 5,000,000 VND ở Tab 1.</div></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Telegram Bot Live Inbox (<code>MOCK_MODE</code> — IDs 99401+)</h2>
-        <div id="telegramInboxBox"><div class="empty">Hộp thư Telegram đang trống.</div></div>
-      </div>
-    </section>
-
-    <!-- TAB 4: Internal Alerts & JSON Envelope Inspector -->
-    <section id="tab-alerts" class="tab-panel">
-      <div class="grid-2">
-        <div class="card">
-          <h2>Internal Alerts (<code>X-Internal-Api-Key</code>)</h2>
-          <p class="desc">Kiểm chứng <code>InternalApiKeyGuard</code> (<code>crypto.timingSafeEqual</code>). Demo secret mặc định: <code id="secretHint">demo_internal_secret_2026</code>.</p>
-          <div class="form-grid">
-            <div class="field full">
-              <label for="alertApiKey">X-Internal-Api-Key Header</label>
-              <input id="alertApiKey" value="demo_internal_secret_2026" />
-            </div>
-            <div class="field full">
-              <label for="alertText">Chi tiết sai lệch (summary / message)</label>
-              <input id="alertText" value="Phát hiện sai lệch số lượng 8 (GRN) vs 10 (Hóa đơn)" />
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" onclick="sendApAlert('ap-discrepancy', false)">Send AP Discrepancy (Valid Key)</button>
-            <button class="btn btn-warn" onclick="sendApAlert('asset-maintenance', false)">Send AP via /asset-maintenance (BUG-001)</button>
-            <button class="btn" onclick="sendAmsAlert()">Send AMS Maintenance (Tech)</button>
-            <button class="btn btn-err" onclick="sendApAlert('ap-discrepancy', true)">Test Wrong Key (401)</button>
-          </div>
-          <pre id="alertLastResp" class="json-box">{ "hint": "Thử gửi với key đúng (200) và key sai (401 ERR_UNAUTHORIZED)..." }</pre>
-        </div>
-
-        <div class="card">
-          <h2>JSON Envelope Inspector</h2>
-          <p class="desc">Nhật ký thời gian thực các request/response chuẩn <code>snake_case</code> Envelope.</p>
-          <div id="envelopeList" style="max-height: 460px; overflow-y: auto;">
-            <div class="empty">Chưa có log Envelope nào.</div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <div id="toast" class="toast"></div>
+  <!-- Toast region (top-right) -->
+  <div class="toast-region" aria-live="polite" aria-atomic="true">
+    <div id="toast" class="toast">
+      <div class="toast-title" id="toastTitle"></div>
+      <div class="toast-desc" id="toastDesc"></div>
+    </div>
+  </div>
 
   <script>
     let currentState = null;
+    let keyMode = 'valid';
 
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
+    const TAB_META = {
+      'tab-flashsale': {
+        title: 'Hàng đợi Flashsale',
+        desc: 'Hấp thụ lưu lượng đăng ký khóa học qua BullMQ, chống trùng bằng Redis và kiểm tra hạn mức công nợ BR-01.'
+      },
+      'tab-payment': {
+        title: 'Chống trùng thanh toán',
+        desc: 'Khóa nguyên tử Redis SET NX EX 60 bảo vệ webhook VietQR/MoMo trước trùng lặp đồng thời và lỗi kết nối Odoo Core.'
+      },
+      'tab-telegram': {
+        title: 'Hộp thư Telegram Bot',
+        desc: 'Trung tâm điều phối phê duyệt công nợ BR-01 và điểm danh giảng viên /checkin trong chế độ MOCK_MODE.'
+      },
+      'tab-alerts': {
+        title: 'Cảnh báo & Bảo mật',
+        desc: 'Kiểm chứng xác thực API Key liên dịch vụ cho cảnh báo bảo trì AMS và sai lệch đối soát 3 chiều BR-04.'
+      }
+    };
+
+    document.querySelectorAll('.nav-item').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.nav-item').forEach((b) => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
         document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
         btn.classList.add('active');
-        document.getElementById(btn.dataset.tab).classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        document.getElementById(target).classList.add('active');
+
+        const meta = TAB_META[target] || { title: btn.dataset.title || '', desc: '' };
+        document.getElementById('breadcrumbCurrent').textContent = meta.title;
+        document.getElementById('pageTitle').textContent = meta.title;
+        document.getElementById('pageDesc').textContent = meta.desc;
+        closeSidebar();
       });
     });
 
-    function showToast(text) {
+    function openSidebar() {
+      document.getElementById('sidebar').classList.add('open');
+      document.getElementById('sidebarBackdrop').classList.add('open');
+    }
+
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebarBackdrop').classList.remove('open');
+    }
+
+    function openDrawer() {
+      document.getElementById('apiDrawer').classList.add('open');
+      document.getElementById('drawerBackdrop').classList.add('open');
+    }
+
+    function closeDrawer() {
+      document.getElementById('apiDrawer').classList.remove('open');
+      document.getElementById('drawerBackdrop').classList.remove('open');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDrawer();
+        closeSidebar();
+      }
+    });
+
+    function showToast(title, desc, variant = 'accent') {
       const el = document.getElementById('toast');
-      el.textContent = text;
-      el.classList.add('show');
+      el.className = `toast show ${variant}`;
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastDesc').textContent = desc || '';
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 4000);
     }
 
     function esc(str) {
@@ -517,8 +1751,29 @@
         .replace(/"/g, '&quot;');
     }
 
+    function stripEmoji(str) {
+      return String(str ?? '')
+        .replace(/[\u{1F514}\u{2705}\u{274C}\u{1F6A8}\u{1F6E0}\u{FE0F}\u{26A1}\u{1F511}\u{1F4E6}]/gu, '')
+        .replace(/^[\s]+/gm, (m) => m.replace(/ /g, ''));
+    }
+
     function fmtVnd(n) {
-      return Number(n || 0).toLocaleString('vi-VN') + 'đ';
+      return Number(n || 0).toLocaleString('vi-VN') + ' VNĐ';
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return '';
+      try {
+        return new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      } catch {
+        return '';
+      }
+    }
+
+    function fileBaseName(filePath) {
+      if (!filePath) return 'state.json';
+      const parts = String(filePath).split(/[\\/]/);
+      return parts[parts.length - 1] || 'state.json';
     }
 
     function statusBadge(status) {
@@ -529,6 +1784,37 @@
         return `<span class="badge badge-warn">${esc(status)}</span>`;
       }
       return `<span class="badge badge-err">${esc(status)}</span>`;
+    }
+
+    function setKeyMode(mode) {
+      keyMode = mode;
+      const input = document.getElementById('alertApiKey');
+      const segValid = document.getElementById('segValidKey');
+      const segWrong = document.getElementById('segWrongKey');
+      const segMissing = document.getElementById('segMissingKey');
+      const badge = document.getElementById('keyModeBadge');
+
+      [segValid, segWrong, segMissing].forEach((b) => {
+        b.classList.remove('active', 'err');
+      });
+
+      const validSecret = (currentState && currentState.api_key_hint) || 'demo_internal_secret_2026';
+      if (mode === 'valid') {
+        segValid.classList.add('active');
+        input.value = validSecret;
+        badge.className = 'badge badge-ok';
+        badge.textContent = 'Khóa hợp lệ (200)';
+      } else if (mode === 'wrong') {
+        segWrong.classList.add('active', 'err');
+        input.value = 'invalid_wrong_key';
+        badge.className = 'badge badge-err';
+        badge.textContent = 'Khóa sai (401)';
+      } else {
+        segMissing.classList.add('active', 'err');
+        input.value = '';
+        badge.className = 'badge badge-err';
+        badge.textContent = 'Thiếu khóa (401)';
+      }
     }
 
     async function api(path, options = {}) {
@@ -544,10 +1830,16 @@
     }
 
     async function refreshState() {
-      const { json } = await api('/api/demo/state');
-      if (json && json.data) {
-        currentState = json.data;
-        renderState(currentState);
+      try {
+        const { json } = await api('/api/demo/state');
+        if (json && json.data) {
+          currentState = json.data;
+          renderState(currentState);
+        }
+      } catch {
+        const sys = document.getElementById('systemStatus');
+        sys.className = 'status-indicator err';
+        document.getElementById('systemStatusText').textContent = 'Mất kết nối';
       }
     }
 
@@ -557,91 +1849,144 @@
       document.getElementById('kpiPayOdoo').textContent = s.counters.odooPaymentCalls;
       document.getElementById('kpiPayReplay').textContent = s.counters.duplicatePaymentReplays;
       document.getElementById('kpiPay409').textContent = s.counters.conflict409Count;
+      document.getElementById('kpiRedisCount').textContent = s.redis_keys.length;
       document.getElementById('kpiTgCount').textContent = s.telegram_inbox.length;
+
+      const pendingAprCount = s.approval_cards.filter((c) => c.status === 'PENDING').length;
+      document.getElementById('kpiPendingApr').textContent = pendingAprCount;
+      document.getElementById('aprCountBadge').textContent = `${pendingAprCount} chờ duyệt`;
+      document.getElementById('aprCountBadge').className = pendingAprCount > 0 ? 'badge badge-warn' : 'badge badge-neutral';
+
+      document.getElementById('enrollCountBadge').textContent = `${s.enrollments.length} đơn`;
+      document.getElementById('payCountBadge').textContent = `${s.payments.length} giao dịch`;
+      document.getElementById('redisCountBadge').textContent = `${s.redis_keys.length} khóa`;
+      document.getElementById('tgCountBadge').textContent = `${s.telegram_inbox.length} tin nhắn`;
+      document.getElementById('logCountPill').textContent = s.envelope_logs.length;
       document.getElementById('secretHint').textContent = s.api_key_hint;
 
-      const failBtn = document.getElementById('toggleFailBtn');
-      const upBadge = document.getElementById('upstreamBadge');
-      if (s.upstream_fail_enabled) {
-        failBtn.textContent = 'Toggle Upstream Fail (502): ON';
-        upBadge.className = 'badge badge-err';
-        upBadge.textContent = 'Odoo Upstream: FAILING 502';
+      // Persistence indicator
+      const pInfo = s.persistence || { enabled: false, file: null, last_saved_at: null };
+      const pDot = document.getElementById('persistDot');
+      const pLabel = document.getElementById('persistLabel');
+      const pPill = document.getElementById('persistPill');
+      if (pInfo.enabled) {
+        pDot.className = 'persist-dot';
+        pLabel.textContent = `Lưu tự động • ${fileBaseName(pInfo.file)}`;
+        pPill.title = pInfo.last_saved_at
+          ? `Lần lưu gần nhất: ${pInfo.last_saved_at}`
+          : 'Đã bật lưu trữ JSON nguyên tử';
       } else {
-        failBtn.textContent = 'Toggle Upstream Fail (502): OFF';
-        upBadge.className = 'badge badge-ok';
-        upBadge.textContent = 'Odoo Upstream: HEALTHY';
+        pDot.className = 'persist-dot off';
+        pLabel.textContent = 'Chế độ bộ nhớ tạm';
+        pPill.title = 'Không ghi file đĩa (persist=false)';
       }
 
-      // Enrollments
+      // System & Upstream status
+      const failBtn = document.getElementById('toggleFailBtn');
+      const upBadge = document.getElementById('upstreamInlineBadge');
+      const sysStatus = document.getElementById('systemStatus');
+      const sysText = document.getElementById('systemStatusText');
+      if (s.upstream_fail_enabled) {
+        failBtn.textContent = 'Bật/Tắt lỗi Odoo 502: BẬT';
+        failBtn.className = 'btn btn-danger-solid';
+        upBadge.className = 'badge badge-err';
+        upBadge.textContent = 'Odoo: Lỗi 502';
+        sysStatus.className = 'status-indicator err';
+        sysText.textContent = 'Odoo lỗi 502';
+      } else {
+        failBtn.textContent = 'Bật/Tắt lỗi Odoo 502: TẮT';
+        failBtn.className = 'btn btn-danger';
+        upBadge.className = 'badge badge-ok';
+        upBadge.textContent = 'Odoo: Sẵn sàng';
+        sysStatus.className = 'status-indicator';
+        sysText.textContent = 'Hoạt động';
+      }
+
+      // Enrollments table
       const enrBody = document.getElementById('enrollTableBody');
       if (!s.enrollments.length) {
-        enrBody.innerHTML = '<tr><td colspan="4" class="empty">Chưa có đơn đăng ký nào.</td></tr>';
+        enrBody.innerHTML = '<tr><td colspan="4" class="empty-state">Chưa có đơn đăng ký nào trong hàng đợi.</td></tr>';
       } else {
         enrBody.innerHTML = s.enrollments
           .map((e) => `
             <tr>
-              <td><code>${esc(e.idempotency_key)}</code><br/><span style="color:var(--muted)">${esc(e.student_name)} · ${esc(e.course_code)}</span></td>
-              <td>${fmtVnd(e.requested_debt)}${e.requested_debt > s.credit_limit_vnd ? '<br/><span class="badge badge-warn">BR-01</span>' : ''}</td>
-              <td>${statusBadge(e.status)}${e.data && e.data.order_name ? `<br/><code>${esc(e.data.order_name)}</code>` : ''}</td>
-              <td class="mono">${e.dedup_hits || 0}</td>
+              <td>
+                <span class="mono">${esc(e.idempotency_key)}</span>
+                <span class="cell-sub">${esc(e.student_name)} · ${esc(e.course_code)}</span>
+              </td>
+              <td class="num">
+                ${fmtVnd(e.requested_debt)}
+                ${e.requested_debt > s.credit_limit_vnd ? '<span class="cell-sub"><span class="badge badge-warn">Vượt BR-01</span></span>' : ''}
+              </td>
+              <td>
+                ${statusBadge(e.status)}
+                ${e.data && e.data.order_name ? `<span class="cell-sub mono">${esc(e.data.order_name)}</span>` : ''}
+              </td>
+              <td class="num mono">${e.dedup_hits || 0}</td>
             </tr>`)
           .join('');
       }
 
-      // Payments
+      // Payments table
       const payBody = document.getElementById('payTableBody');
       if (!s.payments.length) {
-        payBody.innerHTML = '<tr><td colspan="4" class="empty">Chưa có giao dịch thanh toán nào.</td></tr>';
+        payBody.innerHTML = '<tr><td colspan="4" class="empty-state">Chưa có giao dịch thanh toán nào.</td></tr>';
       } else {
         payBody.innerHTML = s.payments
           .map((p) => `
             <tr>
-              <td><code>${esc(p.idempotency_key)}</code><br/><span style="color:var(--muted)">${fmtVnd(p.amount)}</span></td>
-              <td><code>${esc(p.gateway)}</code></td>
+              <td>
+                <span class="mono">${esc(p.idempotency_key)}</span>
+                <span class="cell-sub num">${fmtVnd(p.amount)}</span>
+              </td>
+              <td><span class="inline-code">${esc(p.gateway)}</span></td>
               <td>${statusBadge(p.outcome)}</td>
-              <td>${p.odoo_called ? '<span class="badge badge-warn">YES</span>' : '<span class="badge badge-ok">NO (0)</span>'}</td>
+              <td>${p.odoo_called ? '<span class="badge badge-warn">Có</span>' : '<span class="badge badge-ok">Không (0)</span>'}</td>
             </tr>`)
           .join('');
       }
 
-      // Redis keys
-      document.getElementById('redisCountBadge').textContent = `${s.redis_keys.length} keys`;
+      // Redis keys table
       const redisBody = document.getElementById('redisTableBody');
       if (!s.redis_keys.length) {
-        redisBody.innerHTML = '<tr><td colspan="4" class="empty">Redis đang trống.</td></tr>';
+        redisBody.innerHTML = '<tr><td colspan="4" class="empty-state">Kho Redis hiện đang trống.</td></tr>';
       } else {
         redisBody.innerHTML = s.redis_keys
           .map((k) => `
             <tr>
-              <td><code>${esc(k.key)}</code></td>
-              <td>${k.value_type === 'LOCK' ? '<span class="badge badge-warn">LOCKED</span>' : '<span class="badge badge-info">JSON</span>'}</td>
-              <td class="mono">${k.ttl_seconds}s</td>
-              <td><code>${esc(k.value_preview)}</code></td>
+              <td class="mono">${esc(k.key)}</td>
+              <td>${k.value_type === 'LOCK' ? '<span class="badge badge-warn">LOCKED</span>' : '<span class="badge badge-accent">JSON</span>'}</td>
+              <td class="mono num">${k.ttl_seconds}s</td>
+              <td class="mono" style="color:var(--text-2);word-break:break-all;">${esc(k.value_preview)}</td>
             </tr>`)
           .join('');
       }
 
-      // Approval cards
+      // Approval cards (Telegram/Slack style crisp white cards)
       const aprBox = document.getElementById('approvalCardsBox');
       if (!s.approval_cards.length) {
-        aprBox.innerHTML = '<div class="empty">Chưa có thẻ phê duyệt BR-01. Hãy gửi đơn có nợ &gt; 5,000,000 VND ở Tab 1.</div>';
+        aprBox.innerHTML = '<div class="empty-state">Chưa có thẻ phê duyệt BR-01. Hãy gửi đơn có công nợ vượt 5.000.000 VNĐ ở mục Hàng đợi Flashsale.</div>';
       } else {
         aprBox.innerHTML = s.approval_cards
           .map((c) => `
-            <div class="tg-msg">
-              <div class="tg-msg-head">
-                <strong>${esc(c.approval_request_id)} · ${esc(c.reference_code)}</strong>
+            <div class="tg-bubble manager">
+              <div class="tg-bubble-head">
+                <div class="tg-bubble-sender">
+                  <span class="tg-avatar warn">BR</span>
+                  <div>
+                    <div class="tg-bubble-title">${esc(c.approval_request_id)} · <span class="mono">${esc(c.reference_code)}</span></div>
+                    <div class="tg-bubble-meta">Học viên: ${esc(c.student_name)}</div>
+                  </div>
+                </div>
                 ${statusBadge(c.status)}
               </div>
-              <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
-                Học viên: <b>${esc(c.student_name)}</b> · Nợ: <b>${fmtVnd(c.requested_debt)}</b> / Hạn mức ${fmtVnd(c.credit_limit)}
+              <p class="tg-bubble-body">Công nợ đề xuất: <strong>${fmtVnd(c.requested_debt)}</strong> / Hạn mức mặc định ${fmtVnd(c.credit_limit)}</p>
+              <div class="tg-bubble-actions">
+                ${c.status === 'PENDING'
+                  ? `<button class="btn btn-ok btn-sm" type="button" onclick="decideApproval('${esc(c.approval_request_id)}','${esc(c.reference_code)}','APPROVED')">Phê duyệt</button>
+                     <button class="btn btn-danger btn-sm" type="button" onclick="decideApproval('${esc(c.approval_request_id)}','${esc(c.reference_code)}','REJECTED')">Từ chối</button>`
+                  : `<span style="font-size:12.5px;color:var(--muted);">Đã xử lý quyết định: <strong>${esc(c.decision || c.status)}</strong></span>`}
               </div>
-              ${c.status === 'PENDING'
-                ? `<div class="btn-row">
-                    <button class="btn btn-ok" onclick="decideApproval('${esc(c.approval_request_id)}','${esc(c.reference_code)}','APPROVED')">✅ Phê duyệt</button>
-                    <button class="btn btn-err" onclick="decideApproval('${esc(c.approval_request_id)}','${esc(c.reference_code)}','REJECTED')">❌ Từ chối</button>
-                  </div>`
-                : `<span style="font-size:12px;color:var(--muted)">Đã xử lý: <b>${esc(c.decision || c.status)}</b></span>`}
             </div>`)
           .join('');
       }
@@ -649,42 +1994,57 @@
       // Telegram inbox
       const tgBox = document.getElementById('telegramInboxBox');
       if (!s.telegram_inbox.length) {
-        tgBox.innerHTML = '<div class="empty">Hộp thư Telegram đang trống.</div>';
+        tgBox.innerHTML = '<div class="empty-state">Hộp thư Telegram đang trống.</div>';
       } else {
         tgBox.innerHTML = s.telegram_inbox
-          .map((m) => `
-            <div class="tg-msg">
-              <div class="tg-msg-head">
-                <div>
-                  <span class="badge ${m.channel === 'MANAGER' ? 'badge-warn' : m.channel === 'TECH' ? 'badge-info' : 'badge-ok'}">${esc(m.channel)}</span>
-                  <strong style="margin-left:6px;font-size:13px">${esc(m.title)}</strong>
+          .map((m) => {
+            const roleClass = m.channel === 'MANAGER' ? 'manager' : m.channel === 'TECH' ? 'tech' : 'instructor';
+            const avatarClass = m.channel === 'MANAGER' ? 'warn' : m.channel === 'TECH' ? 'neutral' : '';
+            const avatarText = m.channel === 'MANAGER' ? 'QL' : m.channel === 'TECH' ? 'KT' : 'GV';
+            const badgeClass = m.channel === 'MANAGER' ? 'badge-warn' : m.channel === 'TECH' ? 'badge-neutral' : 'badge-ok';
+            return `
+              <div class="tg-bubble ${roleClass}">
+                <div class="tg-bubble-head">
+                  <div class="tg-bubble-sender">
+                    <span class="tg-avatar ${avatarClass}">${avatarText}</span>
+                    <div>
+                      <div class="tg-bubble-title">${esc(stripEmoji(m.title))}</div>
+                      <div class="tg-bubble-meta">
+                        <span class="badge ${badgeClass}">${esc(m.channel)}</span>
+                        <span class="mono">msg_id=${m.telegram_message_id}</span>
+                        <span>${fmtTime(m.created_at)}</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <span class="mono" style="color:var(--muted)">msg_id=${m.telegram_message_id}</span>
-              </div>
-              <div class="tg-text">${esc(m.text)}</div>
-              ${m.dropped_message_note ? `<div class="badge badge-warn">${esc(m.dropped_message_note)}</div>` : ''}
-            </div>`)
+                <p class="tg-bubble-body">${esc(stripEmoji(m.text))}</p>
+                ${m.dropped_message_note ? `<div class="note-box">${esc(m.dropped_message_note)}</div>` : ''}
+              </div>`;
+          })
           .join('');
       }
 
-      // Envelope inspector
+      // API Log Drawer
       const envBox = document.getElementById('envelopeList');
       if (!s.envelope_logs.length) {
-        envBox.innerHTML = '<div class="empty">Chưa có log Envelope nào.</div>';
+        envBox.innerHTML = '<div class="empty-state">Chưa có bản ghi API nào.</div>';
       } else {
         envBox.innerHTML = s.envelope_logs
-          .map((l) => `
-            <div class="tg-msg">
-              <div class="tg-msg-head">
-                <div>
-                  <span class="badge ${l.http_status >= 400 ? 'badge-err' : l.http_status === 202 ? 'badge-warn' : 'badge-ok'}">${l.http_status}</span>
-                  <code style="margin-left:6px">${esc(l.method)} ${esc(l.endpoint)}</code>
+          .map((l) => {
+            const codeClass = l.http_status >= 400 ? 'badge-err' : l.http_status === 202 ? 'badge-warn' : 'badge-ok';
+            return `
+              <div class="log-entry">
+                <div class="log-head">
+                  <div class="log-endpoint">
+                    <span class="badge ${codeClass} num">${l.http_status}</span>
+                    <span class="log-path">${esc(l.method)} ${esc(l.endpoint)}</span>
+                  </div>
+                  <span class="badge badge-neutral">${esc(l.code)}</span>
                 </div>
-                <span class="badge badge-info">${esc(l.code)}</span>
-              </div>
-              ${l.meta ? `<div style="font-size:11.5px;color:var(--muted)">${esc(l.meta)}</div>` : ''}
-              <pre class="json-box">${esc(JSON.stringify(l.body, null, 2))}</pre>
-            </div>`)
+                <div class="log-meta">${fmtTime(l.timestamp)}${l.meta ? ' · ' + esc(l.meta) : ''}</div>
+                <pre class="json-box">${esc(JSON.stringify(l.body, null, 2))}</pre>
+              </div>`;
+          })
           .join('');
       }
     }
@@ -708,7 +2068,7 @@
       };
       const { status, json } = await api('/api/v1/hub/enrollments', { method: 'POST', body: JSON.stringify(payload) });
       document.getElementById('enrLastResp').textContent = `HTTP ${status}\n` + JSON.stringify(json, null, 2);
-      showToast(`HTTP ${status} — ${json.code}`);
+      showToast(`HTTP ${status} — ${json.code}`, json.message, status >= 400 ? 'err' : 'ok');
       await refreshState();
       setTimeout(refreshState, 600);
     }
@@ -717,14 +2077,14 @@
       const key = encodeURIComponent(document.getElementById('enrKey').value.trim());
       const { status, json } = await api(`/api/v1/hub/enrollments/${key}`);
       document.getElementById('enrLastResp').textContent = `HTTP ${status}\n` + JSON.stringify(json, null, 2);
-      showToast(`GET Status -> HTTP ${status} ${json.code}`);
+      showToast(`Tra cứu trạng thái — HTTP ${status}`, json.code, status >= 400 ? 'warn' : 'ok');
       await refreshState();
     }
 
     async function triggerBurst() {
       const { status, json } = await api('/api/demo/flashsale-burst', { method: 'POST', body: '{}' });
       document.getElementById('enrLastResp').textContent = `HTTP ${status}\n` + JSON.stringify(json, null, 2);
-      showToast('Đã bắn 5 đơn Flashsale + 1 duplicate dedup!');
+      showToast('Đã gửi Burst Flashsale', '5 đơn duy nhất + 1 đơn trùng đã được BullMQ xử lý chống trùng.', 'warn');
       await refreshState();
       setTimeout(refreshState, 650);
     }
@@ -741,7 +2101,7 @@
       };
       const { status, json } = await api(`/api/v1/hub/webhooks/${gw}`, { method: 'POST', body: JSON.stringify(payload) });
       document.getElementById('payLastResp').textContent = `HTTP ${status}\n` + JSON.stringify(json, null, 2);
-      showToast(`Payment -> HTTP ${status} ${json.code}`);
+      showToast(`Webhook thanh toán — HTTP ${status}`, json.code, status >= 500 ? 'err' : status === 409 ? 'warn' : 'ok');
       await refreshState();
     }
 
@@ -752,13 +2112,13 @@
         body: JSON.stringify({ idempotency_key: key }),
       });
       document.getElementById('payLastResp').textContent = `HTTP ${status}\n` + JSON.stringify(json, null, 2);
-      showToast(`Đã khóa LOCKED cho ${key} (TTL 60s)`);
+      showToast('Đã giả lập khóa LOCKED', `Khóa ${key} giữ trong Redis 60 giây.`, 'warn');
       await refreshState();
     }
 
     async function toggleUpstreamFail() {
       const { json } = await api('/api/demo/webhooks/toggle-upstream-fail', { method: 'POST', body: '{}' });
-      showToast(json.message);
+      showToast('Cập nhật mô phỏng Odoo Core', json.message, json.data && json.data.upstream_fail_enabled ? 'err' : 'ok');
       await refreshState();
     }
 
@@ -771,7 +2131,11 @@
           decision,
         }),
       });
-      showToast(`HTTP ${status} — ${decision} (${json.data ? json.data.new_document_status : json.code})`);
+      showToast(
+        `Phê duyệt BR-01 — HTTP ${status}`,
+        `${decision} (${json.data ? json.data.new_document_status : json.code})`,
+        decision === 'APPROVED' ? 'ok' : 'warn'
+      );
       await refreshState();
     }
 
@@ -786,12 +2150,12 @@
         body: JSON.stringify(payload),
       });
       document.getElementById('chkLastResp').textContent = `HTTP ${status}\n` + JSON.stringify(json, null, 2);
-      showToast(`Check-in -> HTTP ${status} ${json.code}`);
+      showToast(`Điểm danh /checkin — HTTP ${status}`, json.code, status >= 400 ? 'err' : 'ok');
       await refreshState();
     }
 
-    async function sendApAlert(route, useWrongKey) {
-      const apiKey = useWrongKey ? 'invalid_wrong_key' : document.getElementById('alertApiKey').value.trim();
+    async function sendApAlert(route) {
+      const apiKey = document.getElementById('alertApiKey').value.trim();
       const text = document.getElementById('alertText').value.trim();
       const payload = route === 'asset-maintenance'
         ? {
@@ -812,21 +2176,23 @@
             summary: text,
             discrepancies: [{ product_code: 'KIT-SPIKE-PRIME', reason: 'QUANTITY_EXCEEDS_GRN' }],
           };
+      const headers = apiKey ? { 'X-Internal-Api-Key': apiKey } : {};
       const { status, json } = await api(`/api/v1/hub/notifications/${route}`, {
         method: 'POST',
-        headers: { 'X-Internal-Api-Key': apiKey },
+        headers,
         body: JSON.stringify(payload),
       });
       document.getElementById('alertLastResp').textContent = `HTTP ${status}\n` + JSON.stringify(json, null, 2);
-      showToast(`Alert -> HTTP ${status} ${json.code}`);
+      showToast(`Cảnh báo AP — HTTP ${status}`, json.code, status >= 400 ? 'err' : 'ok');
       await refreshState();
     }
 
     async function sendAmsAlert() {
       const apiKey = document.getElementById('alertApiKey').value.trim();
+      const headers = apiKey ? { 'X-Internal-Api-Key': apiKey } : {};
       const { status, json } = await api('/api/v1/hub/notifications/asset-maintenance', {
         method: 'POST',
-        headers: { 'X-Internal-Api-Key': apiKey },
+        headers,
         body: JSON.stringify({
           alert_id: `AMS-ALERT-${Date.now().toString().slice(-4)}`,
           asset_code: 'KIT-SPIKE-012',
@@ -838,13 +2204,13 @@
         }),
       });
       document.getElementById('alertLastResp').textContent = `HTTP ${status}\n` + JSON.stringify(json, null, 2);
-      showToast(`AMS Alert -> HTTP ${status} ${json.code}`);
+      showToast(`Cảnh báo AMS — HTTP ${status}`, json.code, status >= 400 ? 'err' : 'ok');
       await refreshState();
     }
 
     async function resetDemo() {
       await api('/api/demo/reset', { method: 'POST', body: '{}' });
-      showToast('Đã reset toàn bộ dữ liệu mô phỏng.');
+      showToast('Đã khôi phục dữ liệu mẫu', 'Toàn bộ hàng đợi, khóa Redis và hộp thư mô phỏng đã được làm sạch.', 'ok');
       await refreshState();
     }
 

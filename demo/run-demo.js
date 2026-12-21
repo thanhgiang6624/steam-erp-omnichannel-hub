@@ -98,7 +98,109 @@ function createDemoState(options = {}) {
       flashsaleBursts: 0,
     },
     upstreamFailEnabled: false,
+    lastSavedAt: null,
   };
+}
+
+function serializeState(state) {
+  const now = Date.now();
+  const redisEntries = [];
+  for (const [key, entry] of state.redis.entries()) {
+    if (entry && typeof entry.expiresAt === 'number' && entry.expiresAt > now) {
+      redisEntries.push([key, { value: entry.value, expiresAt: entry.expiresAt }]);
+    }
+  }
+  return {
+    version: 1,
+    last_saved_at: state.lastSavedAt || nowIso(),
+    redis: redisEntries,
+    enrollments: Array.from(state.enrollments.entries()),
+    enrollmentOrder: Array.isArray(state.enrollmentOrder) ? [...state.enrollmentOrder] : [],
+    payments: Array.isArray(state.payments) ? [...state.payments] : [],
+    telegramInbox: Array.isArray(state.telegramInbox) ? [...state.telegramInbox] : [],
+    approvalCards: Array.from(state.approvalCards.entries()),
+    envelopeLogs: Array.isArray(state.envelopeLogs) ? [...state.envelopeLogs] : [],
+    counters: { ...state.counters },
+    upstreamFailEnabled: Boolean(state.upstreamFailEnabled),
+  };
+}
+
+function loadStateFromFile(state, dataFilePath) {
+  if (!dataFilePath || !fs.existsSync(dataFilePath)) {
+    return false;
+  }
+  try {
+    const raw = fs.readFileSync(dataFilePath, 'utf8');
+    if (!raw || !raw.trim()) return false;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return false;
+
+    const now = Date.now();
+    const redisMap = new Map();
+    if (Array.isArray(parsed.redis)) {
+      for (const pair of parsed.redis) {
+        if (
+          Array.isArray(pair) &&
+          typeof pair[0] === 'string' &&
+          pair[1] &&
+          typeof pair[1].value === 'string' &&
+          typeof pair[1].expiresAt === 'number' &&
+          pair[1].expiresAt > now
+        ) {
+          redisMap.set(pair[0], { value: pair[1].value, expiresAt: pair[1].expiresAt });
+        }
+      }
+    }
+
+    const enrollmentsMap = new Map();
+    if (Array.isArray(parsed.enrollments)) {
+      for (const pair of parsed.enrollments) {
+        if (Array.isArray(pair) && typeof pair[0] === 'string' && pair[1] && typeof pair[1] === 'object') {
+          enrollmentsMap.set(pair[0], pair[1]);
+        }
+      }
+    }
+
+    const approvalCardsMap = new Map();
+    if (Array.isArray(parsed.approvalCards)) {
+      for (const pair of parsed.approvalCards) {
+        if (Array.isArray(pair) && typeof pair[0] === 'string' && pair[1] && typeof pair[1] === 'object') {
+          approvalCardsMap.set(pair[0], pair[1]);
+        }
+      }
+    }
+
+    state.redis = redisMap;
+    state.enrollments = enrollmentsMap;
+    state.enrollmentOrder = Array.isArray(parsed.enrollmentOrder)
+      ? parsed.enrollmentOrder.filter((k) => typeof k === 'string')
+      : [];
+    state.payments = Array.isArray(parsed.payments) ? parsed.payments : [];
+    state.telegramInbox = Array.isArray(parsed.telegramInbox) ? parsed.telegramInbox : [];
+    state.approvalCards = approvalCardsMap;
+    state.envelopeLogs = Array.isArray(parsed.envelopeLogs) ? parsed.envelopeLogs : [];
+    if (parsed.counters && typeof parsed.counters === 'object') {
+      state.counters = { ...state.counters, ...parsed.counters };
+    }
+    state.upstreamFailEnabled = Boolean(parsed.upstreamFailEnabled);
+    state.lastSavedAt = typeof parsed.last_saved_at === 'string' ? parsed.last_saved_at : null;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function saveStateAtomic(state, dataFilePath) {
+  if (!dataFilePath) return null;
+  const dir = path.dirname(dataFilePath);
+  fs.mkdirSync(dir, { recursive: true });
+  const savedAt = nowIso();
+  state.lastSavedAt = savedAt;
+  const payload = serializeState(state);
+  const tmpPath = `${dataFilePath}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(payload, null, 2), 'utf8');
+  fs.renameSync(tmpPath, dataFilePath);
+  return savedAt;
 }
 
 function purgeIfExpired(redis, key) {
@@ -192,7 +294,7 @@ function nextMsgId(state) {
 }
 
 function sendJson(res, statusCode, payload, state, method, endpoint, meta) {
-  if (state && endpoint && endpoint.startsWith('/api/v1/hub') || endpoint === '/health') {
+  if (state && endpoint && (endpoint.startsWith('/api/v1/hub') || endpoint === '/health')) {
     pushEnvelopeLog(state, method, endpoint, statusCode, payload, meta);
   }
   const serialized = JSON.stringify(payload, null, 2);
@@ -432,7 +534,7 @@ function processEnrollmentJob(state, dto) {
   });
 }
 
-function enqueueSingleEnrollment(state, dto) {
+function enqueueSingleEnrollment(state, dto, onAfterProcess) {
   const cacheKey = `enrollment:status:${dto.idempotency_key}`;
   const existing = redisGetJson(state.redis, cacheKey);
 
@@ -485,6 +587,9 @@ function enqueueSingleEnrollment(state, dto) {
   const timer = setTimeout(() => {
     state.pendingTimers.delete(timer);
     processEnrollmentJob(state, dto);
+    if (typeof onAfterProcess === 'function') {
+      onAfterProcess();
+    }
   }, state.queueDelayMs);
   state.pendingTimers.add(timer);
 
@@ -556,7 +661,7 @@ function formatAmsMessage(dto) {
   ].join('\n');
 }
 
-function createSnapshot(state) {
+function createSnapshot(state, persistenceInfo) {
   const enrollments = state.enrollmentOrder
     .map((key) => state.enrollments.get(key))
     .filter(Boolean);
@@ -573,12 +678,40 @@ function createSnapshot(state) {
     telegram_inbox: state.telegramInbox.slice(0, 30),
     approval_cards: Array.from(state.approvalCards.values()).reverse(),
     envelope_logs: state.envelopeLogs.slice(0, 30),
+    persistence: persistenceInfo || {
+      enabled: false,
+      file: null,
+      last_saved_at: state.lastSavedAt || null,
+    },
   };
 }
 
 function createDemoServer(options = {}) {
   const state = createDemoState(options);
+  const persist = Boolean(options.persist);
+  const dataFilePath = persist && options.dataFilePath ? path.resolve(options.dataFilePath) : null;
   const htmlPath = path.join(__dirname, 'index.html');
+
+  if (persist && dataFilePath) {
+    loadStateFromFile(state, dataFilePath);
+  }
+
+  function getPersistenceInfo() {
+    return {
+      enabled: persist,
+      file: dataFilePath,
+      last_saved_at: state.lastSavedAt || null,
+    };
+  }
+
+  function persistState() {
+    if (!persist || !dataFilePath) return;
+    try {
+      saveStateAtomic(state, dataFilePath);
+    } catch (err) {
+      console.error(`[Persistence] Failed to save state to ${dataFilePath}:`, err && err.message ? err.message : err);
+    }
+  }
 
   function clearAllTimers() {
     for (const timer of state.pendingTimers) {
@@ -594,6 +727,7 @@ function createDemoServer(options = {}) {
       queueDelayMs: state.queueDelayMs,
     });
     Object.assign(state, fresh);
+    persistState();
   }
 
   const server = http.createServer(async (req, res) => {
@@ -620,7 +754,12 @@ function createDemoServer(options = {}) {
           res,
           200,
           envelopeSuccess(
-            { service: 'omnichannel-hub', status: 'UP', redis: 'CONNECTED' },
+            {
+              service: 'omnichannel-hub',
+              status: 'UP',
+              redis: 'CONNECTED',
+              persistence: getPersistenceInfo(),
+            },
             'HEALTHY',
             'Omnichannel Hub đang hoạt động bình thường (Standalone Demo Mode).',
           ),
@@ -634,7 +773,14 @@ function createDemoServer(options = {}) {
 
       // Demo helpers
       if (method === 'GET' && pathname === '/api/demo/state') {
-        sendJson(res, 200, envelopeSuccess(createSnapshot(state), 'DEMO_STATE', 'OK'), null, method, pathname);
+        sendJson(
+          res,
+          200,
+          envelopeSuccess(createSnapshot(state, getPersistenceInfo()), 'DEMO_STATE', 'OK'),
+          null,
+          method,
+          pathname,
+        );
         return;
       }
 
@@ -643,7 +789,11 @@ function createDemoServer(options = {}) {
         sendJson(
           res,
           200,
-          envelopeSuccess(createSnapshot(state), 'DEMO_RESET', 'Đã xóa toàn bộ trạng thái mô phỏng.'),
+          envelopeSuccess(
+            createSnapshot(state, getPersistenceInfo()),
+            'DEMO_RESET',
+            'Đã xóa toàn bộ trạng thái mô phỏng.',
+          ),
           null,
           method,
           pathname,
@@ -658,6 +808,7 @@ function createDemoServer(options = {}) {
           : 'PAY-CONCURRENT-01';
         const redisKey = `idempotency:payment:${key}`;
         redisSet(state.redis, redisKey, 'LOCKED', PAYMENT_LOCK_TTL_SECONDS);
+        persistState();
         sendJson(
           res,
           200,
@@ -677,6 +828,7 @@ function createDemoServer(options = {}) {
         const body = await readJsonBody(req);
         state.upstreamFailEnabled =
           typeof body.enabled === 'boolean' ? body.enabled : !state.upstreamFailEnabled;
+        persistState();
         sendJson(
           res,
           200,
@@ -721,7 +873,7 @@ function createDemoServer(options = {}) {
             tuition_fee: s.fee,
             paid_amount: s.paid,
             payment_method: s.method,
-          });
+          }, persistState);
           return { idempotency_key: key, deduplicated: resItem.deduplicated, status: resItem.payload.data.status };
         });
         // Intentional duplicate of item #1 to prove BullMQ/Redis dedup
@@ -741,7 +893,7 @@ function createDemoServer(options = {}) {
           tuition_fee: samples[0].fee,
           paid_amount: samples[0].paid,
           payment_method: samples[0].method,
-        });
+        }, persistState);
         results.push({ idempotency_key: dupKey, deduplicated: dupRes.deduplicated, status: dupRes.payload.data.status });
 
         sendJson(
@@ -757,6 +909,7 @@ function createDemoServer(options = {}) {
           '/api/v1/hub/enrollments',
           'Flashsale 5x burst + 1 duplicate',
         );
+        persistState();
         return;
       }
 
@@ -775,7 +928,7 @@ function createDemoServer(options = {}) {
           );
           return;
         }
-        const { deduplicated, payload } = enqueueSingleEnrollment(state, body);
+        const { deduplicated, payload } = enqueueSingleEnrollment(state, body, persistState);
         sendJson(
           res,
           202,
@@ -785,6 +938,7 @@ function createDemoServer(options = {}) {
           pathname,
           deduplicated ? 'Redis Dedup Hit (no duplicate job)' : 'BullMQ Enqueued (attempts=3, exp=2000ms)',
         );
+        persistState();
         return;
       }
 
@@ -892,6 +1046,7 @@ function createDemoServer(options = {}) {
               pathname,
               'Redis lock active (LOCKED)',
             );
+            persistState();
             return;
           }
 
@@ -916,6 +1071,7 @@ function createDemoServer(options = {}) {
             pathname,
             '24h Redis Cache Replay (0 Odoo calls)',
           );
+          persistState();
           return;
         }
 
@@ -944,6 +1100,7 @@ function createDemoServer(options = {}) {
             pathname,
             'DEL lock released for safe retry (BUG-HUB-03 fix)',
           );
+          persistState();
           return;
         }
 
@@ -982,6 +1139,7 @@ function createDemoServer(options = {}) {
           pathname,
           'SET NX EX 60 -> Odoo -> Cached 24h',
         );
+        persistState();
         return;
       }
 
@@ -1039,6 +1197,7 @@ function createDemoServer(options = {}) {
           pathname,
           isApDiscrepancy ? 'BR-04 Manager Chat (preserves message & summary)' : 'AMS Tech Chat',
         );
+        persistState();
         return;
       }
 
@@ -1114,6 +1273,7 @@ function createDemoServer(options = {}) {
           pathname,
           'BR-04 Dedicated Endpoint (summary forwarded)',
         );
+        persistState();
         return;
       }
 
@@ -1192,6 +1352,7 @@ function createDemoServer(options = {}) {
           pathname,
           `Context lookup tg:approval:${body.approval_request_id}`,
         );
+        persistState();
         return;
       }
 
@@ -1255,6 +1416,7 @@ function createDemoServer(options = {}) {
           pathname,
           '/checkin -> Odoo HRM simulated',
         );
+        persistState();
         return;
       }
 
@@ -1295,11 +1457,16 @@ function createDemoServer(options = {}) {
 }
 
 if (require.main === module) {
-  const server = createDemoServer();
+  const dataFilePath = process.env.HUB_DEMO_DATA_FILE || path.join(__dirname, 'data', 'state.json');
+  const server = createDemoServer({
+    persist: true,
+    dataFilePath,
+  });
   server.listen(DEFAULT_PORT, () => {
-    console.log(`\n🚀 Omnichannel Hub Standalone Demo listening at http://localhost:${DEFAULT_PORT}`);
-    console.log(`🔑 Demo X-Internal-Api-Key: ${DEFAULT_INTERNAL_SECRET}`);
-    console.log(`📦 Zero dependencies — Node.js stdlib only (simulated Redis / BullMQ / Odoo / Telegram MOCK_MODE)\n`);
+    console.log(`\nOmnichannel Hub Standalone Demo listening at http://localhost:${DEFAULT_PORT}`);
+    console.log(`Demo X-Internal-Api-Key: ${DEFAULT_INTERNAL_SECRET}`);
+    console.log(`Atomic Persistence: ENABLED -> ${path.resolve(dataFilePath)}`);
+    console.log(`Zero dependencies — Node.js stdlib only (simulated Redis / BullMQ / Odoo / Telegram MOCK_MODE)\n`);
   });
 }
 

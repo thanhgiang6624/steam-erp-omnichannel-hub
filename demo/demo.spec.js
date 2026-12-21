@@ -2,12 +2,16 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const { createDemoServer, DEFAULT_INTERNAL_SECRET } = require('./run-demo');
 
-async function startServer() {
+async function startServer(extraOptions = {}) {
   const server = createDemoServer({
     queueDelayMs: 25,
     internalSecret: DEFAULT_INTERNAL_SECRET,
+    ...extraOptions,
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const address = server.address();
@@ -334,4 +338,91 @@ test('TC-DEMO-06: HTML UI, flashsale burst helper, and reset', async (t) => {
   assert.equal(reset.status, 200);
   assert.equal(reset.body.data.enrollments.length, 0);
   assert.equal(reset.body.data.redis_keys.length, 0);
+});
+
+test('TC-DEMO-07: atomic JSON persistence survives server restart', async (t) => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-demo-persist-'));
+  const dataFilePath = path.join(tmpDir, 'state.json');
+  t.after(() => {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  // Server #1: mutate enrollment + approval + payment
+  const s1 = await startServer({ persist: true, dataFilePath });
+  const health1 = await reqJson(s1.baseUrl, '/health');
+  assert.equal(health1.body.data.persistence.enabled, true);
+  assert.equal(health1.body.data.persistence.file, path.resolve(dataFilePath));
+  assert.equal(health1.body.data.persistence.last_saved_at, null);
+
+  await reqJson(s1.baseUrl, '/api/v1/hub/enrollments', {
+    method: 'POST',
+    body: JSON.stringify({
+      idempotency_key: 'ENR-PERSIST-01',
+      source_channel: 'LANDING_PAGE_STEAM',
+      student: {
+        full_name: 'Nguyen Persistence',
+        phone: '0912345678',
+        email: 'persist@example.com',
+        parent_name: 'Phu huynh P',
+        parent_phone: '0987654321',
+      },
+      course_code: 'STEAM-ROBOTICS-101',
+      classroom_code: 'CLS-HN01-T7CN',
+      tuition_fee: 8500000,
+      paid_amount: 3000000,
+      payment_method: 'VIETQR',
+    }),
+  });
+  await wait(80);
+
+  const payPayload = {
+    idempotency_key: 'PAY-PERSIST-01',
+    transaction_ref: 'FT999988887777',
+    order_name: 'SO-2026-01099',
+    amount: 5500000,
+    paid_at: '2026-12-12T08:00:00Z',
+  };
+  const pay1 = await reqJson(s1.baseUrl, '/api/v1/hub/webhooks/vietqr', {
+    method: 'POST',
+    body: JSON.stringify(payPayload),
+  });
+  assert.equal(pay1.status, 200);
+  const paymentId = pay1.body.data.payment_id;
+
+  const state1 = await reqJson(s1.baseUrl, '/api/demo/state');
+  const savedAt1 = state1.body.data.persistence.last_saved_at;
+  assert.ok(savedAt1);
+  assert.ok(fs.existsSync(dataFilePath));
+  assert.equal(fs.existsSync(`${dataFilePath}.tmp`), false);
+
+  await new Promise((resolve) => s1.server.close(resolve));
+
+  // Server #2: load from the same JSON file
+  const s2 = await startServer({ persist: true, dataFilePath });
+  t.after(() => new Promise((resolve) => s2.server.close(resolve)));
+
+  const health2 = await reqJson(s2.baseUrl, '/health');
+  assert.equal(health2.body.data.persistence.enabled, true);
+  assert.equal(health2.body.data.persistence.last_saved_at, savedAt1);
+
+  const state2 = await reqJson(s2.baseUrl, '/api/demo/state');
+  assert.equal(state2.body.data.persistence.last_saved_at, savedAt1);
+  assert.equal(state2.body.data.enrollments.length, 1);
+  assert.equal(state2.body.data.enrollments[0].idempotency_key, 'ENR-PERSIST-01');
+  assert.equal(state2.body.data.enrollments[0].status, 'PENDING_APPROVAL');
+  assert.equal(state2.body.data.payments.length, 1);
+  assert.equal(state2.body.data.approval_cards.length, 1);
+  assert.equal(state2.body.data.counters.odooPaymentCalls, 1);
+
+  // Replay payment after restart should hit persisted Redis cache (0 new Odoo calls)
+  const replay2 = await reqJson(s2.baseUrl, '/api/v1/hub/webhooks/vietqr', {
+    method: 'POST',
+    body: JSON.stringify(payPayload),
+  });
+  assert.equal(replay2.status, 200);
+  assert.equal(replay2.body.data.payment_id, paymentId);
+
+  const stateAfterReplay = await reqJson(s2.baseUrl, '/api/demo/state');
+  assert.equal(stateAfterReplay.body.data.counters.odooPaymentCalls, 1);
+  assert.equal(stateAfterReplay.body.data.counters.duplicatePaymentReplays, 1);
 });
