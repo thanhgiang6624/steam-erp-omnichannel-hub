@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Omnichannel Hub — Interactive Live Demo (Project 2)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111c33;
+      --panel-alt: #172542;
+      --border: #26385d;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --err: #ef4444;
+      --err-bg: rgba(239, 68, 68, 0.14);
+      --info-bg: rgba(56, 189, 248, 0.14);
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+    .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--mono);
+      border: 1px solid transparent;
+    }
+    .badge-ok { background: var(--ok-bg); color: #86efac; border-color: rgba(34,197,94,0.35); }
+    .badge-warn { background: var(--warn-bg); color: #fde68a; border-color: rgba(245,158,11,0.35); }
+    .badge-err { background: var(--err-bg); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
+    .badge-info { background: var(--info-bg); color: #7dd3fc; border-color: rgba(56,189,248,0.35); }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 18px 20px 40px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 24px; font-weight: 700; margin-top: 4px; font-family: var(--mono); }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent-dark);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card p.desc { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    input, select, textarea {
+      background: #0b1222;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: var(--sans);
+      width: 100%;
+    }
+    textarea { font-family: var(--mono); font-size: 12px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    button.btn {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--panel-alt);
+      transition: transform 0.08s ease, border-color 0.15s ease;
+    }
+    button.btn:hover { border-color: var(--accent); }
+    button.btn:active { transform: translateY(1px); }
+    button.btn-primary { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
+    button.btn-ok { background: #15803d; border-color: #22c55e; color: #fff; }
+    button.btn-warn { background: #b45309; border-color: #f59e0b; color: #fff; }
+    button.btn-err { background: #b91c1c; border-color: #ef4444; color: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; }
+    td code, .mono { font-family: var(--mono); font-size: 11.5px; }
+    .table-wrap { overflow-x: auto; }
+    .empty { color: var(--muted); font-size: 12.5px; padding: 14px 0; text-align: center; }
+    .tg-msg {
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .tg-msg-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .tg-text {
+      white-space: pre-wrap;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      color: #dbeafe;
+      margin: 6px 0;
+    }
+    pre.json-box {
+      background: #080e1c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      overflow-x: auto;
+      max-height: 260px;
+      margin: 8px 0 0;
+      color: #bae6fd;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      max-width: 420px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      display: none;
+      z-index: 50;
+    }
+    .toast.show { display: block; }
+    @media (max-width: 680px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>⚡ Omnichannel Hub <span class="badge badge-info">MOCK_MODE</span></h1>
+        <p>Project 2 · BullMQ Flashsale Absorption · Redis <code>SET NX EX 60</code> Payment Idempotency · Telegram BPM · Zero-Dependency Demo</p>
+      </div>
+      <div class="header-actions">
+        <span id="healthBadge" class="badge badge-ok">● /health: UP</span>
+        <span id="upstreamBadge" class="badge badge-ok">Odoo Upstream: HEALTHY</span>
+        <button class="btn" onclick="refreshState()">↻ Refresh</button>
+        <button class="btn btn-err" onclick="resetDemo()">Reset Demo</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Odoo Enrollment Calls</div><div class="kpi-val" id="kpiEnrollOdoo">0</div></div>
+      <div class="kpi"><div class="kpi-label">Enrollment Dedup Hits</div><div class="kpi-val" id="kpiEnrollDedup">0</div></div>
+      <div class="kpi"><div class="kpi-label">Odoo Payment Calls</div><div class="kpi-val" id="kpiPayOdoo">0</div></div>
+      <div class="kpi"><div class="kpi-label">Payment Replays (200)</div><div class="kpi-val" id="kpiPayReplay">0</div></div>
+      <div class="kpi"><div class="kpi-label">Lock Conflicts (409)</div><div class="kpi-val" id="kpiPay409">0</div></div>
+      <div class="kpi"><div class="kpi-label">Telegram Messages</div><div class="kpi-val" id="kpiTgCount">0</div></div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="tab-flashsale">1. Flashsale BullMQ Burst</button>
+      <button class="tab-btn" data-tab="tab-payment">2. Payment Idempotency & Redis</button>
+      <button class="tab-btn" data-tab="tab-telegram">3. Telegram Inbox & /checkin</button>
+      <button class="tab-btn" data-tab="tab-alerts">4. Internal Alerts & Envelope Log</button>
+    </nav>
+
+    <!-- TAB 1: Flashsale BullMQ Burst -->
+    <section id="tab-flashsale" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Enqueue Enrollment <code>POST /api/v1/hub/enrollments</code></h2>
+          <p class="desc">Trả <code>HTTP 202 ENROLLMENT_QUEUED</code> tức thì. Nếu nợ còn lại (<code>tuition_fee - paid_amount</code>) vượt <b>5,000,000 VND (BR-01)</b>, worker tự đẩy thẻ phê duyệt sang Tab 3 (Telegram Inbox).</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="enrKey">idempotency_key</label>
+              <input id="enrKey" value="ENR-TEST-001" />
+            </div>
+            <div class="field">
+              <label for="enrStudent">student.full_name</label>
+              <input id="enrStudent" value="Nguyễn Minh Khôi" />
+            </div>
+            <div class="field">
+              <label for="enrCourse">course_code</label>
+              <input id="enrCourse" value="STEAM-ROBOTICS-101" />
+            </div>
+            <div class="field">
+              <label for="enrClass">classroom_code</label>
+              <input id="enrClass" value="CLS-HN01-T7CN" />
+            </div>
+            <div class="field">
+              <label for="enrFee">tuition_fee (VND)</label>
+              <input id="enrFee" type="number" value="8500000" />
+            </div>
+            <div class="field">
+              <label for="enrPaid">paid_amount (VND)</label>
+              <input id="enrPaid" type="number" value="3000000" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="submitEnrollment()">Send Enrollment (202)</button>
+            <button class="btn" onclick="submitEnrollment()">Submit Duplicate Key</button>
+            <button class="btn btn-warn" onclick="triggerBurst()">⚡ Trigger 5x Burst + 1 Dup</button>
+            <button class="btn" onclick="lookupEnrollment()">GET Status</button>
+          </div>
+          <pre id="enrLastResp" class="json-box">{ "hint": "Gửi đơn hoặc Trigger 5x Burst để xem phản hồi HTTP 202 JSON Envelope..." }</pre>
+        </div>
+
+        <div class="card">
+          <h2>Queue Monitor (<code>enrollment_queue</code>)</h2>
+          <p class="desc">Cấu hình mô phỏng giống NestJS: <code>jobId = idempotency_key</code>, <code>attempts = 3</code>, backoff <code>exponential 2000ms</code>, TTL Redis <code>86400s</code>.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Key / Student</th>
+                  <th>Debt (BR-01)</th>
+                  <th>Status</th>
+                  <th>Dedup</th>
+                </tr>
+              </thead>
+              <tbody id="enrollTableBody">
+                <tr><td colspan="4" class="empty">Chưa có đơn đăng ký nào.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Payment Idempotency & Live Redis Keys -->
+    <section id="tab-payment" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Payment Webhook Guard <code>FR-OMS-04</code></h2>
+          <p class="desc">Khóa nguyên tử <code>SET idempotency:payment:{key} "LOCKED" NX EX 60</code>. Lần lặp lại sau hoàn tất trả cache <code>200</code> (<b>0 Odoo call</b>). Đang <code>LOCKED</code> trả <code>409</code>. Lỗi <code>502</code> gọi <code>DEL</code> nhả khóa.</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="payGateway">Webhook Route</label>
+              <select id="payGateway">
+                <option value="vietqr">/webhooks/vietqr (VIETQR)</option>
+                <option value="momo">/webhooks/momo (MOMO)</option>
+                <option value="payment">/webhooks/payment (generic)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="payKey">idempotency_key</label>
+              <input id="payKey" value="PAY-VIETQR-TXN99887766" />
+            </div>
+            <div class="field">
+              <label for="payOrder">order_name</label>
+              <input id="payOrder" value="SO-2026-01042" />
+            </div>
+            <div class="field">
+              <label for="payAmount">amount (VND)</label>
+              <input id="payAmount" type="number" value="5500000" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="sendPayment()">Send Payment Webhook</button>
+            <button class="btn btn-ok" onclick="sendPayment()">Replay Duplicate (200 Cache)</button>
+            <button class="btn btn-warn" onclick="simulateLock()">Simulate In-Flight Lock (409)</button>
+            <button class="btn btn-err" id="toggleFailBtn" onclick="toggleUpstreamFail()">Toggle Upstream Fail (502): OFF</button>
+          </div>
+          <pre id="payLastResp" class="json-box">{ "hint": "Gửi webhook VietQR/MoMo để kiểm chứng SET NX EX 60, replay 200, conflict 409 và DEL unlock..." }</pre>
+        </div>
+
+        <div class="card">
+          <h2>Payment Delivery Log</h2>
+          <p class="desc">Mỗi dòng ghi rõ có gọi sang Odoo Core hay không (<code>odoo_called</code>).</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Key</th>
+                  <th>GW</th>
+                  <th>Outcome</th>
+                  <th>Odoo?</th>
+                </tr>
+              </thead>
+              <tbody id="payTableBody">
+                <tr><td colspan="4" class="empty">Chưa có giao dịch thanh toán nào.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Live Simulated Redis Keys &amp; TTLs <span id="redisCountBadge" class="badge badge-info">0 keys</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Redis Key</th>
+                <th>Type</th>
+                <th>TTL (s)</th>
+                <th>Value Preview</th>
+              </tr>
+            </thead>
+            <tbody id="redisTableBody">
+              <tr><td colspan="4" class="empty">Redis đang trống.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Telegram Bot Live Inbox & /checkin -->
+    <section id="tab-telegram" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Instructor Mobile <code>/checkin</code></h2>
+          <p class="desc">Gọi <code>POST /api/v1/hub/telegram/simulate-checkin</code> mô phỏng lệnh Telegram <code>/checkin &lt;instructor&gt; &lt;class&gt; &lt;session&gt;</code>.</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="chkInstructor">instructor_code</label>
+              <input id="chkInstructor" value="EMP-GV-012" />
+            </div>
+            <div class="field">
+              <label for="chkClass">classroom_code</label>
+              <input id="chkClass" value="CLS-HN01-T7CN" />
+            </div>
+            <div class="field full">
+              <label for="chkSession">session_code</label>
+              <input id="chkSession" value="SES-20261212-01" />
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="sendCheckin()">Send /checkin</button>
+          <pre id="chkLastResp" class="json-box">{ "hint": "Phản hồi CHECKIN_RECORDED cùng danh sách thiết bị assigned_assets..." }</pre>
+        </div>
+
+        <div class="card">
+          <h2>Pending BR-01 Approval Cards</h2>
+          <p class="desc">Bấm <b>Phê duyệt</b> hoặc <b>Từ chối</b> để gọi <code>POST /api/v1/hub/telegram/simulate-approval</code> và cập nhật trạng thái đơn đăng ký trong Redis.</p>
+          <div id="approvalCardsBox"><div class="empty">Chưa có thẻ phê duyệt BR-01. Hãy gửi đơn có nợ &gt; 5,000,000 VND ở Tab 1.</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Telegram Bot Live Inbox (<code>MOCK_MODE</code> — IDs 99401+)</h2>
+        <div id="telegramInboxBox"><div class="empty">Hộp thư Telegram đang trống.</div></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Internal Alerts & JSON Envelope Inspector -->
+    <section id="tab-alerts" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Internal Alerts (<code>X-Internal-Api-Key</code>)</h2>
+          <p class="desc">Kiểm chứng <code>InternalApiKeyGuard</code> (<code>crypto.timingSafeEqual</code>). Demo secret mặc định: <code id="secretHint">demo_internal_secret_2026</code>.</p>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="alertApiKey">X-Internal-Api-Key Header</label>
+              <input id="alertApiKey" value="demo_internal_secret_2026" />
+            </div>
+            <div class="field full">
+              <label for="alertText">Chi tiết sai lệch (summary / message)</label>
+              <input id="alertText" value="Phát hiện sai lệch số lượng 8 (GRN) vs 10 (Hóa đơn)" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="sendApAlert('ap-discrepancy', false)">Send AP Discrepancy (Valid Key)</button>
+            <button class="btn btn-warn" onclick="sendApAlert('asset-maintenance', false)">Send AP via /asset-maintenance (BUG-001)</button>
+            <button class="btn" onclick="sendAmsAlert()">Send AMS Maintenance (Tech)</button>
+            <button class="btn btn-err" onclick="sendApAlert('ap-discrepancy', true)">Test Wrong Key (401)</button>
+          </div>
+          <pre id="alertLastResp" class="json-box">{ "hint": "Thử gửi với key đúng (200) và key sai (401 ERR_UNAUTHORIZED)..." }</pre>
+        </div>
+
+        <div class="card">
+          <h2>JSON Envelope Inspector</h2>
+          <p class="desc">Nhật ký thời gian thực các request/response chuẩn <code>snake_case</code> Envelope.</p>
+          <div id="envelopeList" style="max-height: 460px; overflow-y: auto;">
+            <div class="empty">Chưa có log Envelope nào.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let currentState = null;
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function showToast(text) {
+      const el = document.getElementById('toast');
+      el.textContent = text;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fmtVnd(n) {
+      return Number(n || 0).toLocaleString('vi-VN') + 'đ';
+    }
+
+    function statusBadge(status) {
+      if (['CONFIRMED', 'APPROVED', 'RECORDED_FIRST_TIME_200', 'CACHED_REPLAY_200', 'HEALTHY'].includes(status)) {
+        return `<span class="badge badge-ok">${esc(status)}</span>`;
+      }
+      if (['QUEUED', 'PENDING_APPROVAL', 'PENDING', 'CONFLICT_409'].includes(status)) {
+        return `<span class="badge badge-warn">${esc(status)}</span>`;
+      }
+      return `<span class="badge badge-err">${esc(status)}</span>`;
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(path, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(options.headers || {}),
+        },
+      });
+      const json = await res.json();
+      return { status: res.status, json };
+    }
+
+    async function refreshState() {
+      const { json } = await api('/api/demo/state');
+      if (json && json.data) {
+        currentState = json.data;
+        renderState(currentState);
+      }
+    }
+
+    function renderState(s) {
+      document.getElementById('kpiEnrollOdoo').textContent = s.counters.odooEnrollmentCalls;
+      document.getElementById('kpiEnrollDedup').textContent = s.counters.duplicateEnrollmentHits;
+      document.getElementById('kpiPayOdoo').textContent = s.counters.odooPaymentCalls;
+      document.getElementById('kpiPayReplay').textContent = s.counters.duplicatePaymentReplays;
+      document.getElementById('kpiPay409').textContent = s.counters.conflict409Count;
+      document.getElementById('kpiTgCount').textContent = s.telegram_inbox.length;
+      document.getElementById('secretHint').textContent = s.api_key_hint;
+
+      const failBtn = document.getElementById('toggleFailBtn');
+      const upBadge = document.getElementById('upstreamBadge');
+      if (s.upstream_fail_enabled) {
+        failBtn.textContent = 'Toggle Upstream Fail (502): ON';
+        upBadge.className = 'badge badge-err';
+        upBadge.textContent = 'Odoo Upstream: FAILING 502';
+      } else {
+        failBtn.textContent = 'Toggle Upstream Fail (502): OFF';
+        upBadge.className = 'badge badge-ok';
+        upBadge.textContent = 'Odoo Upstream: HEALTHY';
+      }
+
+      // Enrollments
+      const enrBody = document.getElementById('enrollTableBody');
+      if (!s.enrollments.length) {
+        enrBody.innerHTML = '<tr><td colspan="4" class="empty">Chưa có đơn đăng ký nào.</td></tr>';
+      } else {
+        enrBody.innerHTML = s.enrollments
+          .map((e) => `
+            <tr>
+              <td><code>${esc(e.idempotency_key)}</code><br/><span style="color:var(--muted)">${esc(e.student_name)} · ${esc(e.course_code)}</span></td>
+              <td>${fmtVnd(e.requested_debt)}${e.requested_debt > s.credit_limit_vnd ? '<br/><span class="badge badge-warn">BR-01</span>' : ''}</td>
+              <td>${statusBadge(e.status)}${e.data && e.data.order_name ? `<br/><code>${esc(e.data.order_name)}</code>` : ''}</td>
+              <td class="mono">${e.dedup_hits || 0}</td>
+            </tr>`)
+          .join('');
+      }
+
+      // Payments
+      const payBody = document.getElementById('payTableBody');
+      if (!s.payments.length) {
+        payBody.innerHTML = '<tr><td colspan="4" class="empty">Chưa có giao dịch thanh toán nào.</td></tr>';
+      } else {
+        payBody.innerHTML = s.payments
+          .map((p) => `
+            <tr>
+              <td><code>${esc(p.idempotency_key)}</code><br/><span style="color:var(--muted)">${fmtVnd(p.amount)}</span></td>
+              <td><code>${esc(p.gateway)}</code></td>
+              <td>${statusBadge(p.outcome)}</td>
+              <td>${p.odoo_called ? '<span class="badge badge-warn">YES</span>' : '<span class="badge badge-ok">NO (0)</span>'}</td>
+            </tr>`)
+          .join('');
+      }
+
+      // Redis keys
+      document.getElementById('redisCountBadge').textContent = `${s.redis_keys.length} keys`;
+      const redisBody = document.getElementById('redisTableBody');
+      if (!s.redis_keys.length) {
+        redisBody.innerHTML = '<tr><td colspan="4" class="empty">Redis đang trống.</td></tr>';
+      } else {
+        redisBody.innerHTML = s.redis_keys
+          .map((k) => `
+            <tr>
+              <td><code>${esc(k.key)}</code></td>
+              <td>${k.value_type === 'LOCK' ? '<span class="badge badge-warn">LOCKED</span>' : '<span class="badge badge-info">JSON</span>'}</td>
+              <td class="mono">${k.ttl_seconds}s</td>
+              <td><code>${esc(k.value_preview)}</code></td>
+            </tr>`)
+          .join('');
+      }
+
+      // Approval cards
+      const aprBox = document.getElementById('approvalCardsBox');
+      if (!s.approval_cards.length) {
+        aprBox.innerHTML = '<div class="empty">Chưa có thẻ phê duyệt BR-01. Hãy gửi đơn có nợ &gt; 5,000,000 VND ở Tab 1.</div>';
+      } else {
+        aprBox.innerHTML = s.approval_cards
+          .map((c) => `
+            <div class="tg-msg">
+              <div class="tg-msg-head">
+                <strong>${esc(c.approval_request_id)} · ${esc(c.reference_code)}</strong>
+                ${statusBadge(c.status)}
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+                Học viên: <b>${esc(c.student_name)}</b> · Nợ: <b>${fmtVnd(c.requested_debt)}</b> / Hạn mức ${fmtVnd(c.credit_limit)}
+              </div>
+              ${c.status === 'PENDING'
+                ? `<div class="btn-row">
+                    <button class="btn btn-ok" onclick="decideApproval('${esc(c.approval_request_id)}','${esc(c.reference_code)}','APPROVED')">✅ Phê duyệt</button>
+                    <button class="btn btn-err" onclick="decideApproval('${esc(c.approval_request_id)}','${esc(c.reference_code)}','REJECTED')">❌ Từ chối</button>
+                  </div>`
+                : `<span style="font-size:12px;color:var(--muted)">Đã xử lý: <b>${esc(c.decision || c.status)}</b></span>`}
+            </div>`)
+          .join('');
+      }
+
+      // Telegram inbox
+      const tgBox = document.getElementById('telegramInboxBox');
+      if (!s.telegram_inbox.length) {
+        tgBox.innerHTML = '<div class="empty">Hộp thư Telegram đang trống.</div>';
+      } else {
+        tgBox.innerHTML = s.telegram_inbox
+          .map((m) => `
+            <div class="tg-msg">
+              <div class="tg-msg-head">
+                <div>
+                  <span class="badge ${m.channel === 'MANAGER' ? 'badge-warn' : m.channel === 'TECH' ? 'badge-info' : 'badge-ok'}">${esc(m.channel)}</span>
+                  <strong style="margin-left:6px;font-size:13px">${esc(m.title)}</strong>
+                </div>
+                <span class="mono" style="color:var(--muted)">msg_id=${m.telegram_message_id}</span>
+              </div>
+              <div class="tg-text">${esc(m.text)}</div>
+              ${m.dropped_message_note ? `<div class="badge badge-warn">${esc(m.dropped_message_note)}</div>` : ''}
+            </div>`)
+          .join('');
+      }
+
+      // Envelope inspector
+      const envBox = document.getElementById('envelopeList');
+      if (!s.envelope_logs.length) {
+        envBox.innerHTML = '<div class="empty">Chưa có log Envelope nào.</div>';
+      } else {
+        envBox.innerHTML = s.envelope_logs
+          .map((l) => `
+            <div class="tg-msg">
+              <div class="tg-msg-head">
+                <div>
+                  <span class="badge ${l.http_status >= 400 ? 'badge-err' : l.http_status === 202 ? 'badge-warn' : 'badge-ok'}">${l.http_status}</span>
+                  <code style="margin-left:6px">${esc(l.method)} ${esc(l.endpoint)}</code>
+                </div>
+                <span class="badge badge-info">${esc(l.code)}</span>
+              </div>
+              ${l.meta ? `<div style="font-size:11.5px;color:var(--muted)">${esc(l.meta)}</div>` : ''}
+              <pre class="json-box">${esc(JSON.stringify(l.body, null, 2))}</pre>
+            </div>`)
+          .join('');
+      }
+    }
+
+    async function submitEnrollment() {
+      const payload = {
+        idempotency_key: document.getElementById('enrKey').value.trim(),
+        source_channel: 'LANDING_PAGE_STEAM',
+        student: {
+          full_name: document.getElementById('enrStudent').value.trim(),
+          phone: '0912345678',
+          email: 'khoi.nm@example.com',
+          parent_name: 'Nguyễn Văn Hùng',
+          parent_phone: '0987654321',
+        },
+        course_code: document.getElementById('enrCourse').value.trim(),
+        classroom_code: document.getElementById('enrClass').value.trim(),
+        tuition_fee: Number(document.getElementById('enrFee').value),
+        paid_amount: Number(document.getElementById('enrPaid').value),
+        payment_method: 'VIETQR',
+      };
+      const { status, json } = await api('/api/v1/hub/enrollments', { method: 'POST', body: JSON.stringify(payload) });
+      document.getElementById('enrLastResp').textContent = `HTTP ${status}\n` + JSON.stringify(json, null, 2);
+      showToast(`HTTP ${status} — ${json.code}`);
+      await refreshState();
+      setTimeout(refreshState, 600);
+    }
+
+    async function lookupEnrollment() {
+      const key = encodeURIComponent(document.getElementById('enrKey').value.trim());
+      const { status, json } = await api(`/api/v1/hub/enrollments/${key}`);
+      document.getElementById('enrLastResp').textContent = `HTTP ${status}\n` + JSON.stringify(json, null, 2);
+      showToast(`GET Status -> HTTP ${status} ${json.code}`);
+      await refreshState();
+    }
+
+    async function triggerBurst() {
+      const { status, json } = await api('/api/demo/flashsale-burst', { method: 'POST', body: '{}' });
+      document.getElementById('enrLastResp').textContent = `HTTP ${status}\n` + JSON.stringify(json, null, 2);
+      showToast('Đã bắn 5 đơn Flashsale + 1 duplicate dedup!');
+      await refreshState();
+      setTimeout(refreshState, 650);
+    }
+
+    async function sendPayment() {
+      const gw = document.getElementById('payGateway').value;
+      const payload = {
+        idempotency_key: document.getElementById('payKey').value.trim(),
+        gateway: gw === 'payment' ? 'VIETQR' : gw.toUpperCase(),
+        transaction_ref: 'FT2634699887766',
+        order_name: document.getElementById('payOrder').value.trim(),
+        amount: Number(document.getElementById('payAmount').value),
+        paid_at: new Date().toISOString(),
+      };
+      const { status, json } = await api(`/api/v1/hub/webhooks/${gw}`, { method: 'POST', body: JSON.stringify(payload) });
+      document.getElementById('payLastResp').textContent = `HTTP ${status}\n` + JSON.stringify(json, null, 2);
+      showToast(`Payment -> HTTP ${status} ${json.code}`);
+      await refreshState();
+    }
+
+    async function simulateLock() {
+      const key = document.getElementById('payKey').value.trim();
+      const { status, json } = await api('/api/demo/webhooks/simulate-in-flight', {
+        method: 'POST',
+        body: JSON.stringify({ idempotency_key: key }),
+      });
+      document.getElementById('payLastResp').textContent = `HTTP ${status}\n` + JSON.stringify(json, null, 2);
+      showToast(`Đã khóa LOCKED cho ${key} (TTL 60s)`);
+      await refreshState();
+    }
+
+    async function toggleUpstreamFail() {
+      const { json } = await api('/api/demo/webhooks/toggle-upstream-fail', { method: 'POST', body: '{}' });
+      showToast(json.message);
+      await refreshState();
+    }
+
+    async function decideApproval(approvalRequestId, referenceCode, decision) {
+      const { status, json } = await api('/api/v1/hub/telegram/simulate-approval', {
+        method: 'POST',
+        body: JSON.stringify({
+          approval_request_id: approvalRequestId,
+          reference_code: referenceCode,
+          decision,
+        }),
+      });
+      showToast(`HTTP ${status} — ${decision} (${json.data ? json.data.new_document_status : json.code})`);
+      await refreshState();
+    }
+
+    async function sendCheckin() {
+      const payload = {
+        instructor_code: document.getElementById('chkInstructor').value.trim(),
+        classroom_code: document.getElementById('chkClass').value.trim(),
+        session_code: document.getElementById('chkSession').value.trim(),
+      };
+      const { status, json } = await api('/api/v1/hub/telegram/simulate-checkin', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      document.getElementById('chkLastResp').textContent = `HTTP ${status}\n` + JSON.stringify(json, null, 2);
+      showToast(`Check-in -> HTTP ${status} ${json.code}`);
+      await refreshState();
+    }
+
+    async function sendApAlert(route, useWrongKey) {
+      const apiKey = useWrongKey ? 'invalid_wrong_key' : document.getElementById('alertApiKey').value.trim();
+      const text = document.getElementById('alertText').value.trim();
+      const payload = route === 'asset-maintenance'
+        ? {
+            alert_id: `AP-BUG001-${Date.now().toString().slice(-4)}`,
+            maintenance_type: 'AP_RECONCILIATION_DISCREPANCY',
+            reconciliation_id: 'REC-20261212-0019',
+            po_number: 'PO-2026-0032',
+            supplier_invoice_number: '0000843',
+            vendor_name: 'Công ty Thiết bị STEAM Việt Nam',
+            message: text,
+            discrepancies: [{ product_code: 'KIT-SPIKE-PRIME', reason: 'QUANTITY_EXCEEDS_GRN' }],
+          }
+        : {
+            reconciliation_id: 'REC-20261212-0019',
+            po_number: 'PO-2026-0032',
+            supplier_invoice_number: '0000843',
+            vendor_name: 'Công ty Thiết bị STEAM Việt Nam',
+            summary: text,
+            discrepancies: [{ product_code: 'KIT-SPIKE-PRIME', reason: 'QUANTITY_EXCEEDS_GRN' }],
+          };
+      const { status, json } = await api(`/api/v1/hub/notifications/${route}`, {
+        method: 'POST',
+        headers: { 'X-Internal-Api-Key': apiKey },
+        body: JSON.stringify(payload),
+      });
+      document.getElementById('alertLastResp').textContent = `HTTP ${status}\n` + JSON.stringify(json, null, 2);
+      showToast(`Alert -> HTTP ${status} ${json.code}`);
+      await refreshState();
+    }
+
+    async function sendAmsAlert() {
+      const apiKey = document.getElementById('alertApiKey').value.trim();
+      const { status, json } = await api('/api/v1/hub/notifications/asset-maintenance', {
+        method: 'POST',
+        headers: { 'X-Internal-Api-Key': apiKey },
+        body: JSON.stringify({
+          alert_id: `AMS-ALERT-${Date.now().toString().slice(-4)}`,
+          asset_code: 'KIT-SPIKE-012',
+          asset_name: 'LEGO Education SPIKE Prime #12',
+          branch_name: 'Cơ sở Hà Nội 01',
+          maintenance_type: 'PREVENTIVE_CYCLE',
+          due_date: '2026-12-20',
+          usage_hours: 120,
+        }),
+      });
+      document.getElementById('alertLastResp').textContent = `HTTP ${status}\n` + JSON.stringify(json, null, 2);
+      showToast(`AMS Alert -> HTTP ${status} ${json.code}`);
+      await refreshState();
+    }
+
+    async function resetDemo() {
+      await api('/api/demo/reset', { method: 'POST', body: '{}' });
+      showToast('Đã reset toàn bộ dữ liệu mô phỏng.');
+      await refreshState();
+    }
+
+    refreshState();
+    setInterval(refreshState, 2500);
+  </script>
+</body>
+</html>
