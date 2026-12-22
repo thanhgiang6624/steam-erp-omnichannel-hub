@@ -1,54 +1,54 @@
-# CV Experience #2 — Technical Business Analyst (Omnichannel Integration, Payment Idempotency & Telegram BPM Hub)
+# STEAM ERP — Project 2: Omnichannel Integration & Payment BPM Hub
 
-> **Service:** `omnichannel-hub` (`project-2-omnichannel-hub`) · **Stack:** TypeScript, NestJS 10, BullMQ 5, Redis 7, Telegraf 4, Docker Multi-Stage
+[![CI](https://github.com/thanhgiang6624/steam-erp-omnichannel-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/thanhgiang6624/steam-erp-omnichannel-hub/actions/workflows/ci.yml)
 
-`omnichannel-hub` là lớp đệm bất đồng bộ (**Async Absorption Layer**), bảo vệ lũy đẳng thanh toán (**Payment Idempotency Guard**) và trung tâm điều phối phê duyệt/cảnh báo thời gian thực (**Telegram BPM Hub**) cho hệ sinh thái **STEAM Education ERP**.
+> **Role:** Technical Business Analyst (`BA × DEV × TEST`)  
+> **Bounded Context:** Part 2 of 3 in the STEAM ERP Polyglot Ecosystem (Async Absorption, Payment Idempotency & Telegram BPM)  
+> **Tech Stack:** `TypeScript`, `NestJS 10`, `BullMQ 5`, `Redis 7`, `Telegraf 4`, `Docker Multi-Stage`
 
 ---
 
-## 1. Run Standalone Live Demo (Zero Dependencies — No Redis / Odoo Required)
+## 1. Interactive Standalone Demo (Zero Docker, Persistent State)
 
-Chạy ngay bảng điều khiển tương tác đầy đủ **10 REST endpoints** bằng **Node.js 20 stdlib thuần** (không cần Redis, Odoo hay Telegram Token thật):
+Launch the unified **Enterprise Light Web UI** and all **10 REST contract endpoints** in one command using pure **Node.js 20 stdlib** (no Redis, Odoo, or live Telegram token required):
 
-```powershell
+```bash
 npm run demo
-# Mở trình duyệt tại: http://localhost:3000
+# Open http://localhost:3000
 ```
 
-Demo cung cấp **4 tab tương tác trực tiếp** (`demo/run-demo.js` + `demo/index.html`):
-1. **Flashsale BullMQ Burst & Queue Monitor:** gửi đơn đăng ký (`HTTP 202`), bắn 5x Burst + 1 duplicate dedup, theo dõi chuyển trạng thái `QUEUED` -> `CONFIRMED` / `PENDING_APPROVAL` (**BR-01 `> 5,000,000 VND`**).
-2. **VietQR/MoMo Idempotency Guard & Live Redis Keys:** kiểm chứng `SET NX EX 60`, replay `200` từ cache `24h` (`0` Odoo call), giả lập khóa đồng thời `409 ERR_PAYMENT_IN_PROGRESS`, bật lỗi upstream `502` xác minh **`DEL` nhả khóa** để retry thành công.
-3. **Telegram Bot Live Inbox (`MOCK_MODE`) & `/checkin`:** bấm trực tiếp nút inline `[✅ Phê duyệt]` / `[❌ Từ chối]` trên thẻ **BR-01** và gửi lệnh `/checkin` của giảng viên.
-4. **Internal Alerts (`X-Internal-Api-Key`) & JSON Envelope Inspector:** kiểm chứng `401` vs `200` cho cảnh báo AMS & Java AP **BR-04** (`demo_internal_secret_2026`), kèm log JSON Envelope sống.
+- **Persistent Local Storage:** Every state change is saved atomically to `demo/data/state.json` (`.tmp` → rename) and survives browser refreshes and server restarts; click **Khôi phục dữ liệu mẫu** in the topbar to reset.
+- **4 Interactive Workspaces** ([`demo/index.html`](./demo/index.html) + [`demo/run-demo.js`](./demo/run-demo.js)):
+  1. **Flashsale BullMQ Queue:** Submit single enrollments (`HTTP 202`) or fire a 5+1 burst with `idempotency_key` deduplication, tracking async `QUEUED → CONFIRMED / PENDING_CREDIT_APPROVAL` (`BR-01`).
+  2. **Payment Idempotency Guard (`Redis SET NX EX 60`):** Verify first-pass `200`, cached `24h` replay (`0` upstream calls), concurrent lock `409 ERR_PAYMENT_IN_PROGRESS`, and `502` upstream-error `DEL` lock release with live Redis TTL table.
+  3. **Telegram Bot Inbox (`MOCK_MODE`) & `/checkin`:** Click live inline Approve/Reject buttons on `BR-01` credit cards and submit instructor `/checkin` commands.
+  4. **Internal Alerts & Security Guard:** Test AMS maintenance and Java AP `BR-04` discrepancy alerts with valid (`200`) vs missing/wrong `X-Internal-Api-Key` (`401`), plus slide-over JSON Envelope trace.
 
 ---
 
-## 2. Business Problem & Role Ownership (`BA × DEV × TEST`)
+## 2. Business Problem & Ownership (`BA × DEV × TEST`)
 
-Trong vận hành chuỗi đào tạo STEAM đa chi nhánh, `omnichannel-hub` giải quyết 3 rủi ro cốt lõi:
-1. **Flashsale Traffic Bursts:** Hấp thụ lưu lượng đăng ký đột biến qua BullMQ `enrollment_queue` (`HTTP 202`), tránh timeout và đơn trùng lặp trên Odoo Core.
-2. **Duplicate Bank Webhook Risk:** Chặn retry trùng từ **VietQR / MoMo** bằng Redis atomic `SET NX EX 60`, giữ tỷ lệ hạch toán trùng thanh toán bằng **`0%`**.
-3. **Slow Manual Approvals & Siloed Alerts:** Đẩy thẻ phê duyệt công nợ **BR-01 (`> 5,000,000 VND`)** lên Telegram, hỗ trợ giảng viên `/checkin`, và định tuyến cảnh báo bảo trì **AMS** / sai lệch đối soát 3 chiều **AP (`BR-04`)** đúng nhóm phụ trách.
+Multi-branch STEAM enrollment campaigns and bank webhooks expose core ERPs to three critical integration risks: flashsale traffic spikes causing timeouts or duplicate orders, retried VietQR/MoMo webhooks double-posting tuition payments, and slow manual credit approvals (`BR-01 > 5,000,000 VND`) or siloed operational alerts.
 
-| Góc độ sở hữu | Sản phẩm bàn giao (Deliverables) |
-| :--- | :--- |
-| **Business Analyst (BA)** | [BRD.md](./docs/BRD.md) (`BR-01`, `BR-02`, `FR-OMS-04`, `BR-04`, As-Is/To-Be Mermaid), [SRS.md](./docs/SRS.md) (8 INVEST + Gherkin AC + Telegram UX), [RTM.csv](./docs/RTM.csv). |
-| **Backend Developer (DEV)** | NestJS 10 modular architecture, BullMQ `enrollment_queue` (`jobId = idempotency_key`, 3 retries, exp backoff `2000ms`), Redis `SET NX EX 60` idempotency guard, `InternalApiKeyGuard` (`crypto.timingSafeEqual`), multi-stage [Dockerfile](./Dockerfile) (**BUG-009**), [API_SPEC.md](./docs/API_SPEC.md). |
-| **QA / Test Engineer (TEST)** | Bộ kiểm thử tự động `19/19` (`13` unit + `6` demo E2E qua `npm test`), [TEST_CASES.csv](./docs/TEST_CASES.csv) và [UAT_REPORT.md](./docs/UAT_REPORT.md) (`BUG-HUB-01..05`, Demo Script, UAT Sign-off & 5 STAR Answers). |
+| Discipline | Concrete Deliverables Owned | Key Artifacts |
+| :--- | :--- | :--- |
+| **Business Analysis (`BA`)** | Defined flashsale queuing rules, atomic payment idempotency states, Telegram HITL UX (`LIVE` & `MOCK_MODE`), 8 INVEST User Stories with Gherkin ACs, and RTM. | [`docs/BRD.md`](./docs/BRD.md), [`docs/SRS.md`](./docs/SRS.md), [`docs/RTM.csv`](./docs/RTM.csv) |
+| **Engineering (`DEV`)** | Built NestJS 10 modular hub (`EnrollmentModule`, `WebhookModule`, `TelegramBotModule`), BullMQ `enrollment_queue` (3 retries, `2000ms` backoff), Redis `SET NX EX 60`, `crypto.timingSafeEqual` guard, and multi-stage [`Dockerfile`](./Dockerfile). | [`docs/API_SPEC.md`](./docs/API_SPEC.md), [`Dockerfile`](./Dockerfile), [`docker-compose.yml`](./docker-compose.yml) |
+| **Quality Assurance (`TEST`)** | Authored 24 traceable test cases, resolved 5 tracked defects (incl. `BUG-001` DTO whitelist & `BUG-009` prod Dockerfile), and verified 20 automated tests via `npm test`. | [`docs/TEST_CASES.csv`](./docs/TEST_CASES.csv), [`docs/UAT_REPORT.md`](./docs/UAT_REPORT.md), [`demo/demo.spec.js`](./demo/demo.spec.js) |
 
 ---
 
-## 3. Core Architecture
+## 3. Architecture & Core Business Rules
 
 ```mermaid
 flowchart LR
-    LP["Landing Page (Flashsale)"] -->|"POST /api/v1/hub/enrollments (HTTP 202)"| EC["EnrollmentController"]
+    LP["Landing Page (Flashsale)"] -->|"POST /enrollments (HTTP 202)"| EC["EnrollmentController"]
     EC -->|"jobId = idempotency_key"| BQ["BullMQ: enrollment_queue (Redis)"]
     BQ -->|"3 retries / 2000ms backoff"| EP["EnrollmentProcessor"]
     EP -->|"POST /api/v1/erp/oms/enrollments"| ODOO["Odoo Core (Project 1)"]
     EP -->|"BR-01: PENDING_CREDIT_APPROVAL"| TG["TelegramBotService (LIVE / MOCK_MODE)"]
 
-    PG["VietQR / MoMo Webhook"] -->|"POST /api/v1/hub/webhooks/*"| WC["WebhookController"]
+    PG["VietQR / MoMo Webhook"] -->|"POST /webhooks/*"| WC["WebhookController"]
     WC -->|"SET NX EX 60 (LOCKED)"| WS["WebhookService (Idempotency Guard)"]
     WS -->|"First-time only"| ODOO
 
@@ -58,62 +58,74 @@ flowchart LR
     TG -->|"Inline Approval /checkin"| ODOO
 ```
 
----
-
-## 4. REST Endpoints (10 Contract Endpoints)
-
-| Method | Endpoint | Auth | Mô tả |
+| Mechanism | Domain | Enforced Logic & SLA | Source |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/health` | Public | Kiểm tra service & Redis (`UP`/`DEGRADED`) |
-| `POST` | `/api/v1/hub/enrollments` | Public | Đưa đơn đăng ký vào BullMQ `enrollment_queue` (`HTTP 202`) |
-| `GET` | `/api/v1/hub/enrollments/:idempotencyKey` | Public | Tra cứu trạng thái đơn đăng ký từ Redis (`404` nếu không có) |
-| `POST` | `/api/v1/hub/webhooks/payment` | Public | Webhook tổng quát (bắt buộc `gateway`) với Redis Idempotency Guard |
-| `POST` | `/api/v1/hub/webhooks/vietqr` | Public | Webhook VietQR (`HTTP 200` / `409` / `502` unlock) |
-| `POST` | `/api/v1/hub/webhooks/momo` | Public | Webhook MoMo (`HTTP 200` / `409` / `502` unlock) |
-| `POST` | `/api/v1/hub/notifications/asset-maintenance` | `X-Internal-Api-Key` | Nhận cảnh báo bảo trì AMS hoặc AP (`message` & `summary` được giữ nguyên) |
-| `POST` | `/api/v1/hub/notifications/ap-discrepancy` | `X-Internal-Api-Key` | Endpoint chuyên biệt cảnh báo sai lệch đối soát 3 chiều AP (`BR-04`) |
-| `POST` | `/api/v1/hub/telegram/simulate-approval` | Test/Mock | Giả lập Quản lý bấm `[Phê duyệt]` / `[Từ chối]` trên Telegram |
-| `POST` | `/api/v1/hub/telegram/simulate-checkin` | Test/Mock | Giả lập Giảng viên gõ `/checkin` trên Telegram |
-
-Tham khảo biến môi trường tại [.env.example](./.env.example).
+| **BullMQ Absorption** | Enrollment | Returns `HTTP 202 ENROLLMENT_QUEUED` (`p95 <= 150ms`), deduplicates non-`FAILED` keys in Redis, and retries `3x` with exponential `2000ms` backoff. | [`enrollment.controller.ts`](./src/enrollment/enrollment.controller.ts), [`enrollment.processor.ts`](./src/enrollment/enrollment.processor.ts) |
+| **Payment Idempotency** | Webhooks | Acquires `SET idempotency:payment:{key} "LOCKED" NX EX 60`; caches completed `200` Envelope for `24h`, rejects concurrent in-flight calls with `409`, and releases lock (`DEL`) on upstream failure. | [`webhook.service.ts`](./src/webhook/webhook.service.ts) |
+| **Telegram HITL BPM** | Notifications | Pushes `BR-01` inline approval cards (`tg:approval:{id}`, `7d` TTL), handles `/checkin`, and activates automatic `MOCK_MODE` when `TELEGRAM_BOT_TOKEN` is unset or `dummy_token`. | [`telegram-bot.service.ts`](./src/telegram-bot/telegram-bot.service.ts) |
+| **Internal Auth & DTOs** | Security | Enforces `X-Internal-Api-Key` via `crypto.timingSafeEqual` and preserves Java AP alert `message` & `summary` fields across `ValidationPipe` (`BUG-001`). | [`internal-api-key.guard.ts`](./src/common/guards/internal-api-key.guard.ts), [`notification.controller.ts`](./src/telegram-bot/notification.controller.ts) |
 
 ---
 
-## 5. Run Docker Compose / Local NestJS & Automated Tests
+## 4. REST API & Integration Contracts
 
-### 5.1. Docker Compose (`MOCK_MODE` + Redis 7)
+All endpoints use **`snake_case` JSON Envelope** (`success`, `code`, `message`, `data`/`errors`, `timestamp`) (full request/response schemas and Redis TTL tables in [`docs/API_SPEC.md`](./docs/API_SPEC.md)):
 
-```powershell
-Copy-Item .env.example .env
+| Method | Endpoint | Auth | Purpose |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/health` | Public | Service, Redis & persistence liveness check (`UP` / `DEGRADED`) |
+| `POST` | `/api/v1/hub/enrollments` | Public | Enqueue enrollment into BullMQ `enrollment_queue` (`HTTP 202`) |
+| `GET` | `/api/v1/hub/enrollments/:idempotencyKey` | Public | Query cached enrollment status from Redis (`404` if unknown) |
+| `POST` | `/api/v1/hub/webhooks/payment` | Public | Generic payment webhook (`gateway` required) with Redis Idempotency Guard |
+| `POST` | `/api/v1/hub/webhooks/vietqr` | Public | VietQR payment webhook (`200` / `409` / `502` unlock) |
+| `POST` | `/api/v1/hub/webhooks/momo` | Public | MoMo payment webhook (`200` / `409` / `502` unlock) |
+| `POST` | `/api/v1/hub/notifications/asset-maintenance` | `X-Internal-Api-Key` | Receive AMS maintenance or AP discrepancy alerts (`message` & `summary` preserved) |
+| `POST` | `/api/v1/hub/notifications/ap-discrepancy` | `X-Internal-Api-Key` | Dedicated endpoint for Java AP 3-way matching discrepancy alerts (`BR-04`) |
+| `POST` | `/api/v1/hub/telegram/simulate-approval` | Test / Mock | Simulate Branch Manager `[Approve]` / `[Reject]` callback in `MOCK_MODE` |
+| `POST` | `/api/v1/hub/telegram/simulate-checkin` | Test / Mock | Simulate instructor `/checkin` command in `MOCK_MODE` |
+
+---
+
+## 5. Full Production Stack (Docker Compose)
+
+Run the production multi-stage **NestJS 10 + Redis 7** stack (`CMD ["node", "dist/main"]`):
+
+```bash
+cp .env.example .env
 docker compose up --build -d
-Invoke-RestMethod -Uri "http://localhost:3000/health"
+curl http://localhost:3000/health
 ```
 
-### 5.2. Build & Run Full Automated Test Suite (`19/19`)
+---
 
-```powershell
+## 6. Automated Test Suites
+
+Run the TypeScript production build and all **20 automated tests** (`node:test`, zero external Redis/Odoo required):
+
+```bash
 npm run build
 npm test
 ```
 
-Phạm vi kiểm thử:
-- [test/webhook.service.spec.ts](./test/webhook.service.spec.ts): `TC-015..TC-018`, `TC-HUB-005` (`4` tests).
-- [test/enrollment.spec.ts](./test/enrollment.spec.ts): `TC-001..TC-003`, `TC-006`, `TC-HUB-004` (`3` tests).
-- [test/telegram-bot.service.spec.ts](./test/telegram-bot.service.spec.ts): `TC-HUB-010`, `TC-039` (**BUG-001**), `TC-048` (`3` tests).
-- [test/internal-api-key.guard.spec.ts](./test/internal-api-key.guard.spec.ts): `TC-051` (`3` tests).
-- [demo/demo.spec.js](./demo/demo.spec.js): `TC-DEMO-01..TC-DEMO-06` (`6` tests — full zero-dependency demo E2E).
+| Suite | File | Verified Coverage |
+| :--- | :--- | :--- |
+| **Payment Idempotency** | [`test/webhook.service.spec.ts`](./test/webhook.service.spec.ts) | **4 tests** (`TC-015`–`TC-018`, `TC-HUB-005`): first pass, `200` replay, `409` lock, `DEL` unlock, gateway validation |
+| **BullMQ Enrollment** | [`test/enrollment.spec.ts`](./test/enrollment.spec.ts) | **3 tests** (`TC-001`–`TC-003`, `TC-006`, `TC-HUB-004`): enqueue, dedup, `404`, `BR-01` Telegram trigger, `FAILED` cache |
+| **Telegram & DTO Guard** | [`test/telegram-bot.service.spec.ts`](./test/telegram-bot.service.spec.ts) | **3 tests** (`TC-HUB-010`, `TC-039` `BUG-001`, `TC-048`): `MOCK_MODE`, AP alert DTO regression, `/checkin` |
+| **Internal API Auth** | [`test/internal-api-key.guard.spec.ts`](./test/internal-api-key.guard.spec.ts) | **3 tests** (`TC-051`): missing, invalid, and valid `X-Internal-Api-Key` |
+| **Standalone Demo E2E** | [`demo/demo.spec.js`](./demo/demo.spec.js) | **7 tests** (`TC-DEMO-01`–`TC-DEMO-07`): full live demo endpoints, flashsale burst, lock/unlock, and atomic restart persistence |
 
 ---
 
-## 6. Clean BA / DEV / TEST Documentation Index (`docs/` — 6 Files)
+## 7. BA / DEV / TEST Documentation Index
 
-| # | File | Owner View | Nội dung |
-| :--- | :--- | :--- | :--- |
-| 01 | [BRD.md](./docs/BRD.md) | `[BA hay viết]` | Business Problem, KPIs, Scope, RACI, As-Is/To-Be Mermaid, `BR-01..BR-05`, NFRs |
-| 02 | [SRS.md](./docs/SRS.md) | `[BA hay viết]` | 8 INVEST User Stories, Gherkin AC, Telegram Bot UX & Inline Keyboard Spec |
-| 03 | [API_SPEC.md](./docs/API_SPEC.md) | `[DEV cần BA viết]` | 10 REST Endpoints, `InternalApiKeyGuard`, Redis/BullMQ Schema, Sequence Diagrams, Error Catalog, `curl`/PowerShell |
-| 04 | [RTM.csv](./docs/RTM.csv) | `[BA ↔ TEST]` | Requirements Traceability Matrix (`FR/BR/NFR` -> Module/Endpoint -> `TC-*`) |
-| 05 | [TEST_CASES.csv](./docs/TEST_CASES.csv) | `[TEST cần BA viết]` | 24 Functional, Concurrency, DTO Regression, Security & Demo E2E Test Cases (RFC 4180) |
-| 06 | [UAT_REPORT.md](./docs/UAT_REPORT.md) | `[BA ↔ DEV ↔ TEST]` | Defect Log (`BUG-HUB-01..05`), Interactive Demo Script, UAT Sign-off, Residual Risks & 5 STAR Answers |
+| # | Document | Discipline | Scope & Deliverables |
+| :-: | :--- | :--- | :--- |
+| 1 | [`docs/BRD.md`](./docs/BRD.md) | `BA` | Business Problem, KPIs, Scope (In/Out), RACI, As-Is/To-Be Mermaid Flows, `BR-01`–`BR-05`, NFRs (`p95 <= 150ms`) |
+| 2 | [`docs/SRS.md`](./docs/SRS.md) | `BA` | 8 INVEST User Stories, Gherkin AC (`Given/When/Then`), Telegram Bot UX & Inline Keyboard Specifications |
+| 3 | [`docs/API_SPEC.md`](./docs/API_SPEC.md) | `DEV / BA` | 10 REST API JSON Contracts, `InternalApiKeyGuard`, Redis/BullMQ Key & TTL Schema, Sequence Diagrams & Error Catalog |
+| 4 | [`docs/RTM.csv`](./docs/RTM.csv) | `BA ↔ TEST` | Requirements Traceability Matrix (`FR`/`BR`/`NFR` → Module/Endpoint → `TC-*` IDs) |
+| 5 | [`docs/TEST_CASES.csv`](./docs/TEST_CASES.csv) | `TEST` | 24 Functional, Concurrency, DTO Regression, Security & Demo E2E Test Cases with Test Data (RFC 4180) |
+| 6 | [`docs/UAT_REPORT.md`](./docs/UAT_REPORT.md) | `BA ↔ DEV ↔ TEST` | Defect Log (`BUG-HUB-01`–`05`), Interactive Demo Script, UAT Sign-Off, Residual Risks & 5 STAR Interview Bullets |
 
-- CI Pipeline: [GitHub Actions Workflow](./.github/workflows/ci.yml) (`npm ci`, `npm run build`, `npm test` trên Node 20)
+**CI Pipeline:** [`.github/workflows/ci.yml`](./.github/workflows/ci.yml)
